@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Morges en ligne</title><meta name="robots" content="noindex"><link rel="icon" href="/icone.svg"><!-- STYLE --></head>
+<body>
+<main id="entree" hidden>
+ <div class="mot"><h1>Morges</h1><p>La vraie ville, bâtiment par bâtiment. Crée ton personnage, sors de la gare et retrouve tes amis dans les rues.</p></div>
+ <form class="carte" id="compte" novalidate>
+  <div class="onglets" role="tablist"><button type="button" role="tab" id="o-nouveau">Créer un compte</button><button type="button" role="tab" id="o-retour">Se connecter</button></div>
+  <label>Ton nom dans le jeu<input name="pseudo" maxlength="20" autocomplete="username" required></label>
+  <label>Mot de passe<input name="mdp" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+  <label id="l-invitation">Code d’invitation<input name="invitation" maxlength="40" autocomplete="off"></label>
+  <p class="er" id="erreur" role="alert"></p>
+  <button class="or" id="valider"></button>
+  <p id="note" style="font-size:14px;color:var(--doux)"></p>
+ </form>
+</main>
+<main id="creation" hidden>
+ <div id="scene"><canvas></canvas><div class="bas"><button type="button" id="hasard">Au hasard</button><button type="button" id="visage">Voir le visage</button></div></div>
+ <form id="reglages" novalidate><header><h2 id="titre">Ton personnage</h2></header><div id="choix"></div><footer><p class="er" id="erreur2" role="alert"></p><button class="or" id="entrer"></button></footer></form>
+</main>
+<noscript>Morges a besoin de JavaScript.</noscript>
+<!-- CODE -->
+</body></html>

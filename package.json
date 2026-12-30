@@ -1,0 +1,24 @@
+{
+  "name":"morges-leman",
+  "version":"0.6.0",
+  "private":true,
+  "scripts":{
+    "build":"node build.mjs",
+    "jouer":"node build.mjs --candidate",
+    "en-ligne":"node build.mjs --enligne && node serveur/main.mjs",
+    "dev:build":"node build.mjs --test",
+    "test":"node build.mjs --test && python -X utf8 checks/play.py && python -X utf8 checks/station.py && python -X utf8 checks/features.py",
+    "export:station":"node build.mjs --test && python -X utf8 checks/export.py",
+    "export:centre":"node build.mjs --test && python -X utf8 checks/export.py --centre",
+    "assets:actors":"node tools/actors.mjs && node tools/cars.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.3.0",
+    "@gltf-transform/extensions": "^4.3.0",
+    "@gltf-transform/functions": "^4.3.0",
+    "draco3dgltf": "^1.5.7",
+    "esbuild": "^0.25.12",
+    "meshoptimizer": "^0.23.0",
+    "three": "^0.160.0"
+  }
+}

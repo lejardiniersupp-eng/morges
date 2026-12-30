@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Morges • Les rues du Léman</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:600 14px 'Segoe UI',sans-serif;user-select:none;touch-action:none;overflow:hidden;color:#fff;background:#11222d}
+#view,#hud,#veil,#load{width:100%;height:100%;position:fixed;inset:0}#view{cursor:grab}#view:active{cursor:grabbing}#hud{pointer-events:none}
+button,a{font:inherit;color:inherit;cursor:pointer}button{border:none;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 15px;height:45px}
+button:hover,button:focus-visible{outline:2px solid #ffe763;outline-offset:2px}
+header,#tools,#nav,#action,#meter,#binding,#notes,#toast,#task,#pad{position:fixed}
+.card,button{background:#101f2ef2;border:1px solid #ffffff36;border-radius:13px;box-shadow:0 4px 15px #0e152233}
+header{left:24px;top:23px;display:flex;align-items:center;padding:12px 17px;gap:13px}
+h1{font-size:23px;font-weight:1000;font-style:italic;line-height:1;letter-spacing:-1px;margin:0}
+.flag{width:32px;height:32px;border-radius:8px;background:#f83e36;display:grid;place-items:center;position:relative}
+.flag:before,.flag:after{position:absolute;content:"";width:62%;height:20%;background:white}.flag:after{transform:rotate(90deg)}
+small{color:#bcd1db;font-size:10px;text-transform:uppercase;letter-spacing:1.65px;font-weight:800}
+#tools{right:24px;top:23px;display:flex;gap:8px}svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#tools button:last-child{padding:0;width:44px}
+kbd{font:800 12px 'Segoe UI',sans-serif;background:#fff2;color:white;border:1px solid #ffffff44;border-bottom-width:2px;padding:2px 6px;border-radius:5px}
+#nav{left:26px;bottom:36px;display:grid;gap:12px;justify-items:start}
+#radar{padding:0;border:5px solid #102233f4;border-radius:50%;height:auto;box-shadow:0 0 0 2px #ffffffd9,0 7px 22px #071e3670}
+#mini{border-radius:50%;width:174px;height:174px}
+#street{font-size:16px;font-weight:750;letter-spacing:-.35px;background:#101f2ede;border-radius:9px;padding:8px 12px;max-width:300px}
+#action,#binding,#toast{left:50%;transform:translateX(-50%);white-space:nowrap}
+#action{bottom:92px;padding:11px 18px;display:flex;gap:11px;font-size:16px;height:auto;align-items:center}
+#action kbd,.gold{background:#ffe360;color:#101f2e;font-weight:800}
+#action kbd{padding:4px 10px;font-size:15px}
+#binding{bottom:31px;padding:12px 17px;font-size:12px;color:#dfedf4}
+#binding kbd:not(:first-child){margin-left:11px}
+#meter{right:25px;bottom:34px;padding:13px 20px;min-width:169px}
+#speed{font-size:43px;letter-spacing:-2px;font-variant-numeric:tabular-nums;font-style:italic;font-weight:900;line-height:1.25}
+#bar{height:5px;margin-top:6px;background:#ffffff30;border-radius:5px;overflow:hidden}#fill{height:100%;background:#ffe360}
+#notes{bottom:0;right:0;background:#071829ba;font:11px Arial;padding:3px 7px}
+#toast{top:9%;background:#ffe360;padding:11px 18px;color:#101f2e;font-weight:800;transition:opacity .3s;pointer-events:none}
+#task{top:101px;left:24px;color:#ffe360;padding:10px 14px;line-height:1.5}
+#veil,#load{display:grid;place-items:center;background:#0e1a2dc2;backdrop-filter:blur(6px)}
+#load{z-index:15;font-size:20px;background:#102333}
+[hidden]{display:none!important}
+#menu{width:min(425px,95vw);max-height:94vh;overflow:auto;touch-action:pan-y;padding:26px}
+h2{font-size:26px;letter-spacing:-.7px;margin:0 0 6px}
+p{color:#c9dbe7;font-weight:500;line-height:1.6}#menu button{margin-top:10px;width:100%;background-color:#ffffff14}#menu button.gold{background-color:#ffe360}
+#atlas{width:min(94vw,86vh,970px);padding:15px}.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#map{display:block;width:100%;aspect-ratio:1.12;cursor:crosshair;border-radius:9px;margin:11px 0}
+#atlas p{margin:0;font-size:13px}#atlas button{height:35px;font-size:13px}
+#pad{display:none}
+@media(max-width:1000px){#binding{display:none}#mini{width:132px;height:132px}#action{bottom:37px}}
+@media(max-width:740px),(max-height:530px){
+header,#tools{top:10px}header{left:10px;padding:9px;gap:7px}h1{font-size:17px}.flag{width:23px;height:23px}small{font-size:9px}#tools{right:9px;gap:4px}#tools button,#tools button:last-child{height:39px;width:42px;padding:0}#tools span,#tools kbd{display:none}#mini{width:98px;height:98px}
+#nav{bottom:29px;left:14px;gap:6px}#street{font-size:12px;max-width:160px}#meter{padding:7px 10px;right:12px;bottom:29px;min-width:96px}#speed{font-size:24px}#action{font-size:13px;bottom:22%;padding:7px}
+#task{top:74px;left:10px;font-size:12px;padding:7px}#toast{font-size:12px;max-width:95vw;white-space:normal;text-align:center;top:25%}#notes{font-size:9px}#atlas{padding:9px}#atlas h2{font-size:17px}#atlas p{font-size:10px}#atlas button{font-size:11px;padding:0 9px}
+}
+@media(pointer:coarse){
+#pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;right:17px;bottom:35px}#pad button{padding:0;touch-action:none;font-size:18px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}#pad button:last-child{grid-row:1;grid-column:3;font-size:11px;color:#ffe360}
+#meter{bottom:151px}#action{bottom:39%}#binding{display:none}
+}
+#jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;align-items:center}
+#jump button{box-shadow:none;background:#273b4c;padding:0 11px;height:30px}
+#jump small{margin-right:7px;color:#ffe360}#atlas{width:min(95vw,79vh,920px);max-height:94vh;overflow-y:auto;touch-action:pan-y}
+#alt{color:#ffe37a;font-variant-numeric:tabular-nums}
+#meter{min-width:142px}
+body.clean>:not(#view,#veil,#load,#notes){display:none!important}
+#menu a{font-size:12px;display:inline-block;margin-top:15px}
+#menu a+a{margin-left:10px}
+#menu{scrollbar-width:thin}#nav{gap:9px}
+#binding{transition:opacity .5s}
+@media(max-width:740px),(max-height:550px){#jump small{display:none}#jump button{height:28px;padding:0 6px}#alt{display:none}#atlas{width:min(95vw,75vh)}#menu{padding:17px}#action{bottom:25%}}
+#pocket-toggle{bottom:202px!important}#phone .phonebar button{height:28px}#phone .phapp{height:auto;min-width:0;padding:0;box-shadow:none}#phone .phgrid{row-gap:24px}#phone .phdock{height:6px;padding:0}#phone .phshot{height:auto;display:block}#phone .phonebody,#pocket .pbox{touch-action:pan-y}#phone .pitem{overflow-wrap:anywhere}body:has(#phone:not([hidden]),#pocket:not([hidden]),#meetings:not([hidden])) #veil{display:none}body:has(#veil:not([hidden]),#phone:not([hidden]),#pocket:not([hidden]),#meetings:not([hidden])) :is(#pocket-toggle,#meeting-panel){display:none!important}
+#filter{display:flex;gap:5px;margin:5px 0;flex-wrap:wrap}#filter button{font-size:12px;height:27px;padding:0 10px;background:#ffffff14}#filter [aria-pressed=true]{color:#0c2335;background:#ffe36a}#atlas #map{max-height:56vh;width:auto;max-width:100%;margin:6px auto}#atlas p{font-size:12px;color:#d7e5ed}
+#phone .phonehome{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 72% 70%,#ffedba 0 5%,transparent 5.3%),linear-gradient(165deg,#123b60 0%,#548ea5 43%,#f0b082 75%,#98c7bd 92%)}#phone .phonehome:before,#phone .phonehome:after{content:"";position:absolute;inset:58% -4% -3%;z-index:-1;clip-path:polygon(0 38%,10% 35%,27% 23%,35% 34%,45% 36%,69% 53%,84% 42%,100% 40%,100% 100%,0 100%);background:linear-gradient(#345978 0% 59%,#6e9da6 60%,#325669 100%)}#phone .phonehome:after{inset:72% -8% -4%;background:#112e42;clip-path:polygon(0 15%,22% 45%,33% 48%,38% 42%,45% 57%,56% 62%,68% 74%,100% 90%,100% 100%,0 100%)}#phone .phhead b{font-weight:400;font-size:38px;letter-spacing:-1.6px}#phone .phclock{letter-spacing:2px;font-size:11px}#phone .phapp i{box-shadow:0 5px 14px #0c243c3b;background:#fff}#phone .phapp{font-size:12px;text-shadow:0 1px 4px #1f385a}#phone .phapp i{text-shadow:none}#pocket-toggle{padding:0}#phone .pitem .pflex{flex-wrap:wrap;gap:5px}#phone .pitem .pflex button{height:36px;padding:5px 9px}
+#readout{position:absolute;left:24px;top:99px;width:min(315px,80vw);color:#fff;padding:15px 18px;line-height:1.4;pointer-events:none}#readout b{display:block;font-size:16px}#readout small{color:#ffdf73}#readout span{font-size:13px;color:#d1e1ec}
+</style><body>
+<aside id="readout" class="card" hidden><small>ADRESSE DANS L’AXE · B</small><b id="houseAddress"></b><span id="houseInfo"></span></aside>
+<canvas id="view"></canvas><canvas id="hud"></canvas>
+<header class="card"><i class="flag"></i><div><h1>MORGES</h1><small id="mode">Balade libre</small> <small id="alt"></small></div></header>
+<div id="tools">
+<button id="tour" title="Circuit de Morges"><svg viewBox="0 0 24 24"><path d="M5 22V3l14 2-4 5 4 5-14-2"/></svg><span id="tourlabel">Circuit</span></button>
+<button id="show" title="Carte (M)"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><span>Carte</span><kbd>M</kbd></button>
+<button id="cam" title="Changer de vue (C)"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg><kbd>C</kbd></button>
+<button id="pause" title="Pause (Échap)"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<div id="task" class="card" hidden></div>
+<div id="nav"><button id="radar" title="Carte"><canvas id="mini" width="380" height="380"></canvas></button><div id="street">Place de la Navigation</div></div>
+<button id="action" class="card"><kbd>F</kbd><span id="interact"></span></button>
+<div id="binding" class="card"></div>
+<div id="meter" class="card" hidden><small id="model"></small><div><b id="speed">0</b> km/h</div><div id="bar"><div id="fill"></div></div></div>
+<div id="pad"><button data-key="z">↑</button><button data-key="q">←</button><button data-key="s">↓</button><button data-key="d">→</button><button data-key=" " id="boost">Courir</button></div>
+<div id="notes"><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a target="_blank" href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> · © swisstopo · <a href="https://public.madd.bfs.admin.ch/" target="_blank" title="Office fédéral de la statistique, Registre fédéral des bâtiments et des logements">OFS · RegBL</a></div>
+<div id="toast" class="card" style="opacity:0"></div>
+<div id="veil" hidden>
+<div id="atlas" class="card" hidden><div class="row"><h2>Plan de Morges</h2><button id="clear">Effacer le GPS</button><button id="close">✕</button></div>
+<canvas id="map" width="1680" height="1500"></canvas>
+<div id="jump"><button data-view="0">Gare</button><button data-view="16">Accès aux voies</button><button data-view="1">Pont CFF</button><button data-view="5">Grand-Rue</button><button data-view="6">Passage</button><button data-view="7">Rue Centrale</button><button data-view="8">Centre</button><button data-view="2">Port</button><button data-view="3">Îlot sud</button><button data-view="4">Château</button><button data-view="9">Quais</button><button data-view="10">Marcelin</button><button data-view="11">La Gottaz</button><button data-view="12">Hôpital</button><button data-view="13">Église</button><button data-view="14">Terrasse</button><button data-view="15">Grand-Rue 88</button><button data-view="17">Grand-Rue 91</button><button data-view="18">Bellevue</button><button data-view="19">Molliau · A1</button><button data-view="20">Tolochenaz · Gare</button><button data-view="21">Route de Lully</button><button data-view="22">Passerelle du Moulin</button><button data-view="23">Patinoire · Escalier</button><button data-view="24">Sous les voies</button><button data-view="25">Galerie couverte</button><button data-view="26">Gare · Kebab</button><button data-view="27">Pont sur la Morges</button><button data-view="28">Passerelle du Molliau</button><button data-view="29">Gare · Bus urbains</button><button data-view="30">Passage de Marcelin</button><button data-view="31">Petit-Bois</button><button data-view="32">Rue du Château</button><button data-view="33">Terrasse du quai</button><button data-view="34">Saint-Domingue</button><button data-view="35">Marcelin nord</button><button data-view="36">Chemin du Saux</button><button data-view="37">Chemin des Noyers</button><button data-view="38">Tolochenaz · Gare</button><button data-view="39">Molliau · Traversée</button><button data-view="40">Avenue de Lonay</button><button data-view="41">Giratoire de la Gracieuse</button><button data-view="42">Lonay · Palissade</button><button data-view="43">Grosse-Pierre</button><button data-view="44">Saint-Jean · Arrêt</button><button data-view="45">Route de Genève</button><button data-view="46">Gracieuse · Carrefour</button><button data-view="47">Préverenges</button><button data-view="48">Lonay · Îlot</button><button data-view="49">Gare · Guidage</button><button data-view="50">Gare · Refuge</button><button data-view="51">Warnery · Patinoire</button><button data-view="52">Warnery · Parc</button><button data-view="53">Bellevue</button><button data-view="54">Chanel · Bellevue</button><button data-view="55">La Tour</button><button data-view="56">Marcelin · Feux</button><button data-view="57">Chenaillettaz</button><button data-view="58">Grand-Rue · Hôtel</button><button data-view="59">Grand-Rue · Terrasse</button><button data-view="60">La Tour · Abri</button><button data-view="61">La Tour · Giratoire</button><button data-view="62">Cart · Murs</button><button data-view="63">Noyers · Sud</button><button data-view="64">Charpentiers · Chapelle</button><button data-view="65">Louis-de-Savoie</button><button data-view="66">Grand-Rue · 15</button><button data-view="67">Grand-Rue · 14–16</button><button data-view="68">Pâquis · Refuge</button><button data-view="69">Plantées · Quais</button><button data-view="70">Grand-Rue · 19–23</button><button data-view="71">Petite Caroline</button><button data-view="72">Cart · Voies</button><button data-view="73">Paderewski · Accès</button><button data-view="74">Molliau · Refuge</button><button data-view="75">Plantées · Parc</button><button data-view="76">Chemin du Stade</button><button data-view="77">Plantées · Sud</button><button data-view="78">Rue du Centre</button><button data-view="79">Longeraie · Sortie</button><button data-view="80">Vergers de la Gottaz</button><button data-view="81">Tolochenaz · Refuge</button><button data-view="82">Passage de la Couronne</button><button data-view="83">Giratoire de Warnery</button><button data-view="84">Monod · Côté pont</button><button data-view="85">Grand-Rue · N° 25</button><button data-view="86">Traversée de Vufflens</button><button data-view="87">Moulin · Terrasse</button></div>
+<div id="filter"><button data-layer="cars" aria-pressed="true">Voitures</button><button data-layer="bus">Bus</button><button data-layer="parking">Parkings</button><button data-layer="playground">Jeux</button><button data-layer="shops">Commerces</button><button data-layer="food">Restaurants et bars</button><button data-layer="services">Services</button></div><p>Choisis une catégorie puis clique sur la carte pour guider le GPS vers l’accès routier le plus proche.</p></div>
+<div id="menu" class="card" hidden><h2>Pause</h2>
+<p>Explore Morges librement ou lance le circuit de 11 étapes. Clique et fais glisser la souris pour regarder autour de toi.</p>
+<p>ZQSD ou flèches pour te déplacer. Maj pour courir. F pour monter ou descendre à l’arrêt. S pour freiner et reculer. Espace pour le frein à main. C pour la vue de dessus et M pour le GPS.</p>
+<p>I pour la poche, T pour le téléphone, V pour parler à un passant. H masque l’interface.</p>
+<button class="gold" id="play">Reprendre</button><button id="station">Aller à la gare · G</button>
+<button id="sound">Sons du jeu activés · U</button><button id="quality">Qualité graphique · Élevée</button>
+<button id="inspect">Afficher les adresses · B</button><button id="clean">Masquer l’interface · H</button><button id="unstick">Revenir sur la route · R</button><button id="reset">Repartir du port et réinitialiser</button>
+<a target="_blank" href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept adapté · Eric Chadwick, Darmstadt Graphics Group GmbH, 2024</a>
+<a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+<a target="_blank" href="https://registry.opendata.aws/terrain-tiles/">Horizon · Mapzen</a>
+</div></div><div id="load">Morges · Préparation de la ville…</div>
+<script>/* LICENSE */
+/* THREE */</script>
+<script>const city=/* DATA */,roads=/* ROADS */;</script>
+<script>/* GAME */</script></body></html>

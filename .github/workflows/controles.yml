@@ -1,0 +1,27 @@
+name: Contrôles
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  jeu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: npm ci && npm ci --prefix serveur
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: node --test serveur/test/serveur.test.mjs
+      - run: node build.mjs --test
+      - run: python -X utf8 checks/play.py
+      - run: python -X utf8 checks/station.py
+      - run: python -X utf8 checks/enligne.py captures
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: captures, path: "captures/*.png", if-no-files-found: ignore}

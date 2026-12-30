@@ -1,0 +1,17 @@
+{
+  "swiss": 2385,
+  "complement": 374,
+  "typologies": {
+    "modern": 196,
+    "block": 1816,
+    "church": 2,
+    "low": 352,
+    "canopy": 348,
+    "castle": 1,
+    "old": 33,
+    "industrial": 2,
+    "station": 1,
+    "halles": 8
+  },
+  "trees": 17924
+}
