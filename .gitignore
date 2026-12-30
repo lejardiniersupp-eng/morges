@@ -57,6 +57,7 @@
 /tools/*
 !/tools/sector.js
 !/tools/personnages.mjs
+!/tools/portraits.py
 !/tools/actors.mjs
 !/tools/cars.mjs
 !/tools/trottoirs.py

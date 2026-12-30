@@ -22,7 +22,7 @@ export function creer({dossier=process.env.DATA_DIR||join(ICI,'donnees'),racine=
  async function api(q,r,chemin,params){
   const m=q.method,ecrit=m!=='GET';
   if(ecrit&&(!origineOk(q)||!/^application\/json\b/.test(q.headers['content-type']||'')))throw new Refus(403,'Origine refusée.');
-  if(chemin==='inscription'&&m==='POST'){limite(q,'i',12,36e5);const o=await base.inscrire(await corps(q,8e3));return json(r,200,{ok:true},{'set-cookie':temoin(o.jeton,60*86400)})}
+  if(chemin==='inscription'&&m==='POST'){limite(q,'i',30,36e5);const o=await base.inscrire(await corps(q,8e3));return json(r,200,{ok:true},{'set-cookie':temoin(o.jeton,60*86400)})}
   if(chemin==='connexion'&&m==='POST'){limite(q,'c',20,9e5);const o=await base.connecter(await corps(q,4e3));return json(r,200,{ok:true},{'set-cookie':temoin(o.jeton,60*86400)})}
   if(chemin==='deconnexion'&&m==='POST'){base.deconnecter(jeton(q));return json(r,200,{ok:true},{'set-cookie':temoin('',0)})}
   if(chemin==='sante')return json(r,200,{ok:true,enLigne:live.enLigne().length});
@@ -53,7 +53,7 @@ export function creer({dossier=process.env.DATA_DIR||join(ICI,'donnees'),racine=
  }
  function page(q,r,chemin){
   if(q.method!=='GET'&&q.method!=='HEAD')throw new Refus(405,'Méthode refusée.');
-  if(chemin==='/jeu'&&!identifier(q))return envoyer(r,302,'',{location:'/'});
+  if(chemin==='/jeu'){const j=identifier(q);if(!j||j.perso==='{}')return envoyer(r,302,'',{location:'/'})}
   let f={'/':'index.html','/jeu':'jeu.html','/admin':'admin.html'}[chemin]||decodeURIComponent(chemin).slice(1);f=normalize(f).split(sep).join('/');
   if(f.startsWith('..')||f.startsWith('/')||f.includes('\0'))throw new Refus(404,'Introuvable.');
   const p=join(racine,f);let st;try{st=statSync(p);if(!st.isFile())throw 0}catch{throw new Refus(404,'Introuvable.')}

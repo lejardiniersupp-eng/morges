@@ -18,16 +18,17 @@ const DONNEES={rues:'tiles/rues.json',voirie:'tiles/voirie.json',mesures:'tiles/
 if(process.argv.includes('--enligne')){
  const {createHash}=await import('node:crypto'),{mkdirSync,rmSync,readdirSync}=await import('node:fs'),P=test?'serveur/essai/':'serveur/public/';rmSync(P+'f',{recursive:true,force:true});mkdirSync(P+'f',{recursive:true});
  const poser=(nom,b)=>{const [n,...e]=nom.split('.'),f='f/'+n+'.'+createHash('sha256').update(b).digest('hex').slice(0,10)+'.'+e.join('.');writeFileSync(P+f,b);return '/'+f};
- const jeu={},corps={};let total=0;
+ const jeu={},corps={},portraits={};let total=0;
  for(const [n,f] of Object.entries(DONNEES)){const b=readFileSync(f),z=gzipSync(b,{level:9});jeu[n]=[poser(n+'.gz',z),z.length];total+=z.length}
  for(const f of readdirSync('tiles/personnages').filter(f=>f.endsWith('.glb')))corps[f.slice(0,-4)]=poser('corps-'+f,readFileSync('tiles/personnages/'+f));
+ for(const n in corps)portraits[n]=poser('portrait-'+n+'.webp',readFileSync('tiles/personnages/'+n+'.webp'));
  const actifs={jeu,total,corps,zones:JSON.parse(source('tiles/personnages/index.json'))},o={bundle:true,write:false,target:'es2022',minify:true,format:'esm',legalComments:'inline'};
  const code=async(e,n)=>poser(n+'.js',(await build({stdin:{contents:e,resolveDir:process.cwd(),sourcefile:n+'.js'},...o})).outputFiles[0].text);
  const donnees=(id,d)=>'<script type="application/json" id="'+id+'">'+JSON.stringify(d).replaceAll('<','\\u003c')+'</script>';
  const page=source('src/index.html').split('<script>/* LICENSE */')[0].replace('<style>','<link rel="icon" href="/icone.svg"><style>');
  writeFileSync(P+'jeu.html',page+donnees('en-ligne',actifs)+'\n<script type="module" src="'+await code(entry,'jeu')+'"></script></body></html>');
  const precharger=Object.values(jeu).map(q=>q[0]);
- for(const [h,e] of [['index','accueil'],['admin','admin']]){const html=source('src/enligne/'+h+'.html').replace('<!-- STYLE -->','<style>'+source('src/enligne/site.css')+'</style>').replace('<!-- CODE -->',donnees('actifs',e==='accueil'?{corps,zones:actifs.zones,precharger}:{})+'\n<script type="module" src="'+await code(source('src/enligne/'+e+'.mjs').replaceAll("'./","'./src/enligne/"),e)+'"></script>');writeFileSync(P+h+'.html',html)}
+ for(const [h,e] of [['index','accueil'],['admin','admin']]){const html=source('src/enligne/'+h+'.html').replace('<!-- STYLE -->','<style>'+source('src/enligne/site.css')+'</style>').replace('<!-- CODE -->',donnees('actifs',e==='accueil'?{corps,portraits,zones:actifs.zones,precharger}:{})+'\n<script type="module" src="'+await code(source('src/enligne/'+e+'.mjs').replaceAll("'./","'./src/enligne/"),e)+'"></script>');writeFileSync(P+h+'.html',html)}
  writeFileSync(P+'icone.svg',source('src/enligne/icone.svg'));writeFileSync(P+'robots.txt','User-agent: *\nDisallow: /\n');
  console.log('serveur/public',Math.round(total/1024)+' Ko de données');process.exit(0)
 }

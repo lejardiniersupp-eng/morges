@@ -6,7 +6,7 @@
  <form class="carte" id="compte" novalidate>
   <div class="onglets" role="tablist"><button type="button" role="tab" id="o-nouveau">Créer un compte</button><button type="button" role="tab" id="o-retour">Se connecter</button></div>
   <label>Ton nom dans le jeu<input name="pseudo" maxlength="20" autocomplete="username" required></label>
-  <label>Mot de passe<input name="mdp" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+  <label>Mot de passe<span class="mdp"><input name="mdp" type="password" minlength="8" maxlength="200" autocomplete="new-password" required><button type="button" id="voir" aria-label="Voir le mot de passe" aria-pressed="false">Voir</button></span></label>
   <label id="l-invitation">Code d’invitation<input name="invitation" maxlength="40" autocomplete="off"></label>
   <p class="er" id="erreur" role="alert"></p>
   <button class="or" id="valider"></button>
@@ -14,8 +14,8 @@
  </form>
 </main>
 <main id="creation" hidden>
- <div id="scene"><canvas></canvas><div class="bas"><button type="button" id="hasard">Au hasard</button><button type="button" id="visage">Voir le visage</button></div></div>
- <form id="reglages" novalidate><header><h2 id="titre">Ton personnage</h2></header><div id="choix"></div><footer><p class="er" id="erreur2" role="alert"></p><button class="or" id="entrer"></button></footer></form>
+ <div id="scene"><img id="portrait" alt="" draggable="false"><div class="haut"><p id="etat" role="status">Chargement…</p><button type="button" id="retenter" hidden>Réessayer la 3D</button></div><div class="bas"><button type="button" id="hasard">Au hasard</button><button type="button" id="visage">Voir le visage</button></div></div>
+ <form id="reglages" novalidate><header><h2 id="titre">Ton personnage</h2><button type="button" id="sortir"></button></header><div id="rubriques" role="tablist" aria-label="Rubriques"></div><div id="choix"></div><footer><p class="er" id="erreur2" role="alert"></p><button class="or" id="entrer"></button></footer></form>
 </main>
 <noscript>Morges a besoin de JavaScript.</noscript>
 <!-- CODE -->

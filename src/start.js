@@ -98,4 +98,4 @@ async function start(){
  }}
  /* GAME */
 }
-start().catch(e=>{console.error(e);message('Chargement impossible. '+e.message+' · Ouvre le fichier dans Chrome ou Edge avec WebGL actif.')});
+start().catch(e=>{console.error(e);message(e.clair?e.message:'Chargement impossible. '+e.message+' · Recharge la page, ou ouvre-la dans Chrome ou Edge à jour.')});

@@ -46,8 +46,12 @@ try:
         photo=lambda n:p.screenshot(path=str(sortie/('enligne-'+n+'.png')))
         entrer=lambda:attendre('!!window.testAPI?.enLigne&&testAPI.enLigne.lie()',400)
         # Compte et personnage
-        p.goto(U+'/?invitation=essai-2026');p.fill('[name=pseudo]','Alix');p.fill('[name=mdp]','motdepasse1');photo('entree');p.click('#valider')
-        ok(attendre("document.querySelectorAll('.corps img').length===10",90),'dix silhouettes dessinées');p.click('[title="Femme en pull"]');p.click('[aria-label="Bonnet"]');p.wait_for_timeout(1500);photo('creation');p.click('#visage');p.wait_for_timeout(1300);photo('visage')
+        p.goto(U+'/?invitation=essai-2026');p.fill('[name=pseudo]','Alix');p.fill('[name=mdp]','court');p.click('#valider');ok('8 caractères' in p.text_content('#erreur'),'mot de passe trop court refusé');p.fill('[name=mdp]','motdepasse1');photo('entree');p.click('#valider')
+        ok(attendre("document.querySelector('#scene').classList.contains('vivant')",90),'personnage visible en 3D');ok(p.evaluate("[...document.querySelectorAll('.corps img')].filter(i=>i.naturalWidth>50).length")==10,'dix portraits affichés')
+        p.click('[title="Femme en pull"]');p.wait_for_timeout(1200);photo('creation');p.click('#r-tete');p.wait_for_timeout(1300);photo('visage');p.click('#r-plus');p.click('[aria-label="Bonnet"]')
+        p.goto(U+'/jeu');ok(attendre("document.querySelector('#creation')&&!document.querySelector('#creation').hidden"),'page rechargée : la création reprend, le compte est gardé');attendre("document.querySelector('#scene').classList.contains('vivant')",60)
+        p.evaluate("document.querySelector('#scene canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");ok(attendre("getComputedStyle(document.querySelector('#portrait')).visibility==='visible'",5),'3D coupée : le portrait reste visible');ok(attendre("document.querySelector('#scene').classList.contains('vivant')",60),'la 3D revient seule')
+        p.click('[title="Femme en pull"]')
         p.set_viewport_size({'width':390,'height':780});p.wait_for_timeout(700);photo('mobile');ok(p.evaluate('document.documentElement.scrollWidth')<=390,'création sans débordement sur téléphone');p.set_viewport_size({'width':1100,'height':680})
         t=time.time();p.click('#entrer');ok(entrer(),f'dans la ville en {time.time()-t:.0f} s');m=api('moi()');ok(abs(m[0]+179)<8 and abs(m[2]+469)<8,'arrivée à la gare');x,y,z=m[:3]
         # Rencontre
@@ -84,7 +88,7 @@ try:
         avant=api('moi()');p.wait_for_timeout(17000);p.reload();ok(entrer(),'retour en ville');m=api('moi()');ok(math.hypot(avant[0]-m[0],avant[2]-m[2])<2,'partie retrouvée au même endroit');ok(attendre("testAPI.enLigne.autres().some(j=>j.vu)"),'Noé toujours là')
         N.p.stdin.close();ok(attendre("testAPI.enLigne.autres().length===0"),'Noé parti')
         # Administration
-        p.context.clear_cookies();p.goto(U+'/');p.click('#o-retour');p.fill('[name=pseudo]','Chef');p.fill('[name=mdp]','motdepasse1');p.click('#valider');p.wait_for_url('**perso*');p.goto(U+'/admin');p.wait_for_selector('.prop');p.wait_for_timeout(600);photo('admin');p.fill('[data-r]','Vu, je corrige');p.click('[data-e="acceptée"]');ok(attendre("document.querySelector('.prop .etat').textContent==='acceptée'"),'proposition acceptée')
+        p.context.clear_cookies();p.goto(U+'/');p.click('#o-retour');p.fill('[name=pseudo]','Chef');p.fill('[name=mdp]','motdepasse1');p.click('#valider');attendre("!document.querySelector('#creation').hidden");p.goto(U+'/admin');p.wait_for_selector('.prop');p.wait_for_timeout(600);photo('admin');p.fill('[data-r]','Vu, je corrige');p.click('[data-e="acceptée"]');ok(attendre("document.querySelector('.prop .etat').textContent==='acceptée'"),'proposition acceptée')
         b.close()
 finally:
     srv.terminate();srv.wait();time.sleep(.3);shutil.rmtree(D,ignore_errors=True)

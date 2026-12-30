@@ -25,7 +25,7 @@ export function ouvrir(dossier){
  const motDePasse=m=>{m=String(m??'');if(m.length<8||m.length>200)throw new Refus(400,'Mot de passe : 8 caractères au minimum.');return m};
  const numero=id=>String(1000+id),session=id=>{const j=randomBytes(32).toString('base64url');fait('DELETE FROM session WHERE expire<?',Date.now());fait('INSERT INTO session VALUES(?,?,?)',empreinte(j),id,Date.now()+60*864e5);return j};
  const texte=(t,n)=>String(t??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n);
- const fiche=j=>({id:j.id,pseudo:j.pseudo,numero:numero(j.id),perso:JSON.parse(j.perso)});
+ const fiche=j=>({id:j.id,pseudo:j.pseudo,numero:numero(j.id),perso:nettoyer(JSON.parse(j.perso)),aFaire:j.perso==='{}'});
  const FAUX='00000000000000000000000000000000:'+'00'.repeat(32);
  return {db,un,tous,fait,reglage,poser,numero,fiche,texte,
   async inscrire({pseudo,mdp,invitation,perso},{admin=false}={}){
@@ -33,7 +33,7 @@ export function ouvrir(dossier){
    if(!admin&&String(invitation??'')!==reglage('invitation',''))throw new Refus(403,'Il faut le lien d’invitation pour créer un compte.');
    const h=await hacher(motDePasse(mdp)),t=Date.now();
    if(un('SELECT 1 x FROM joueur WHERE cle=?',plie(pseudo)))throw new Refus(409,'Ce nom est déjà pris.');
-   const r=fait('INSERT INTO joueur(pseudo,cle,mdp,perso,admin,cree,vu) VALUES(?,?,?,?,?,?,?)',pseudo,plie(pseudo),h,JSON.stringify(nettoyer(perso)),admin?1:0,t,t);return {id:Number(r.lastInsertRowid),jeton:session(Number(r.lastInsertRowid))}},
+   const r=fait('INSERT INTO joueur(pseudo,cle,mdp,perso,admin,cree,vu) VALUES(?,?,?,?,?,?,?)',pseudo,plie(pseudo),h,perso===undefined?'{}':JSON.stringify(nettoyer(perso)),admin?1:0,t,t);return {id:Number(r.lastInsertRowid),jeton:session(Number(r.lastInsertRowid))}},
   async connecter({pseudo,mdp}){const j=un('SELECT * FROM joueur WHERE cle=?',plie(String(pseudo??'')));const ok=await verifier(String(mdp??'').slice(0,200),j?.mdp||FAUX);if(!j||!ok)throw new Refus(401,'Nom ou mot de passe incorrect.');if(j.banni)throw new Refus(403,'Ce compte est suspendu.');return {id:j.id,jeton:session(j.id)}},
   sessionDe(jeton){if(!jeton)return null;const j=un('SELECT j.* FROM session s JOIN joueur j ON j.id=s.joueur WHERE s.jeton=? AND s.expire>?',empreinte(jeton),Date.now());return j&&!j.banni?j:null},
   deconnecter(jeton){if(jeton)fait('DELETE FROM session WHERE jeton=?',empreinte(jeton))},

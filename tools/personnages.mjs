@@ -33,22 +33,32 @@ for(const [nom,source] of Object.entries(CORPS)){
    const a=((u[1][1]-u[2][1])*(x+.5-u[2][0])+(u[2][0]-u[1][0])*(y+.5-u[2][1]))/d,b=((u[2][1]-u[0][1])*(x+.5-u[2][0])+(u[0][0]-u[2][0])*(y+.5-u[2][1]))/d,c=1-a-b;const m=Math.min(a,b,c),k=y*N+x;if(m<-.35||m<0&&grp[k])continue;
    grp[k]=g[a>b?(a>c?0:2):(b>c?1:2)];const q=f=>a*P[v[0]*3+f]+b*P[v[1]*3+f]+c*P[v[2]*3+f];py[k]=(q(1)-y0)/H;pz[k]=q(2)/H;pxx[k]=q(0)/H}}
  const col=k=>[px[k*3],px[k*3+1],px[k*3+2]],prend=f=>{const L=[];for(let k=0;k<N*N;k+=3)if(grp[k]&&f(k))L.push(col(k));return L};
+ // Bord des pièces d'habit : la peinture d'origine y laisse des traits clairs. On les remplace par la couleur juste à l'intérieur.
+ {let sain=grp.map(g=>!!g);for(let n=0;n<4;n++){const s=sain.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const k=y*N+x;if(sain[k]&&!(sain[k-1]&&sain[k+1]&&sain[k-N]&&sain[k+N]))s[k]=false}sain=s}
+  for(let k=0;k<N*N;k++)if(grp[k]&&['tete','main'].includes(grp[k]))sain[k]=true;
+  for(let n=0;n<6;n++){const s=sain.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const k=y*N+x;if(sain[k]||!grp[k])continue;const v=[k-1,k+1,k-N,k+N].find(i=>sain[i]&&grp[i]===grp[k]);if(v===undefined)continue;s[k]=true;for(let j=0;j<3;j++)px[k*3+j]=px[v*3+j]}sain=s}}
  // Repères de couleur : joues et front pour la peau, poitrine pour le haut, cuisses pour le bas.
  let zmax=-1;for(let k=0;k<N*N;k++)if(grp[k]==='tete'&&pz[k]>zmax)zmax=pz[k];
  const peau=mediane(prend(k=>grp[k]==='main')),haut=mediane(prend(k=>grp[k]==='buste'&&py[k]>.66&&py[k]<.76)),bas=mediane(prend(k=>grp[k]==='jambe'&&py[k]>.3&&py[k]<.42));
+ const pied=mediane(prend(k=>grp[k]==='pied'&&py[k]<.035));
  const Z=Buffer.alloc(N*N),som=[0,0,0,0,0,0,0].map(()=>[0,0]);
  for(let k=0;k<N*N;k++){if(!grp[k])continue;const c=col(k),dp=ecart(c,peau),dc=chroma(c,peau),l=lum(c),lp=lum(peau);let z=0;
   const estPeau=dc<.095&&l>lp*.5&&l<lp*1.6,mx=Math.max(...c),mn=Math.min(...c),chaud=c[0]>=c[1]&&c[1]>=c[2]*.92&&mx-mn>mx*.14;
   // Nez et lèvres rougis : c'est de la peau, pas le pull.
   const rougi=pz[k]>zmax*.5&&py[k]>.85&&py[k]<.93&&c[0]>105&&(c[0]-c[1])/c[0]>.3;
-  if(grp[k]==='tete')z=rougi||estPeau&&!(l<lp*.6&&py[k]>.93)?1:py[k]<.845?3:2;
+  const levres=grp[k]==='tete'&&nom==='pull'&&pz[k]>zmax*.55&&c[0]>c[1]*1.15&&c[2]>c[0]*.22&&l>40;
+  if(grp[k]==='tete')z=rougi||levres||estPeau&&!(l<lp*.6&&py[k]>.93)?1:py[k]<.845?3:2;
   else if(grp[k]==='main')z=chaud||estPeau?1:3;
   else if(grp[k]==='avant')z=estPeau&&ecart(c,peau)<ecart(c,haut)*1.3?1:3;
-  else if(grp[k]==='pied')z=5;
+  else if(grp[k]==='pied'&&['mamie','sport'].includes(nom)&&estPeau&&py[k]>.045)z=1;
+  else if(grp[k]==='pied')z=!['noa','papi','mamie'].includes(nom)&&py[k]>.03&&(py[k]>.075||ecart(c,bas)<ecart(c,pied)*.8)?4:5;
   else if(nom==='noa'&&(py[k]<.27||py[k]<.4&&estPeau))z=py[k]<.045?5:6;
   else if(OURLET[nom]&&!(estPeau&&py[k]>.8))z=py[k]>OURLET[nom]?3:4;
+  else if(nom==='noa'&&py[k]>.52&&py[k]<.79&&Math.abs(pxx[k])<.1)z=3;
   else if(estPeau&&ecart(c,peau)<Math.min(ecart(c,haut),ecart(c,bas)))z=1;
   else z=grp[k]==='buste'?(py[k]<.5?4:3):py[k]<.44?4:ecart(c,haut)<ecart(c,bas)?3:4;
+ // Chemise blanche sous une veste : elle reste blanche.
+  if(OURLET[nom]||nom==='papi'||nom==='mamie'){if(z===3&&l>135&&mx-mn<46&&l>lum(haut)*1.7)z=0}
   // Cheveux longs qui descendent sur les épaules.
   if(nom==='sport'&&z===3&&py[k]>.74&&l<34)z=2;
   // Blanc de l'œil : jamais teinté.
@@ -56,8 +66,10 @@ for(const [nom,source] of Object.entries(CORPS)){
   Z[k]=z;som[z][0]+=l;som[z][1]++}
  // Lissage : une tache isolée prend la zone de ses voisines.
  for(let n=0;n<2;n++){const c=Buffer.from(Z);for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const k=y*N+x;if(!c[k])continue;const v=[0,0,0,0,0,0,0];for(let b=-2;b<3;b++)for(let a=-2;a<3;a++)v[c[k+b*N+a]]++;v[0]=0;const m=v.indexOf(Math.max(...v));if(v[c[k]]<v[m]*.5)Z[k]=m}}
+ // Autour de chaque pièce du patron, couleur et zone débordent de quelques points : sinon les coutures laissent des points clairs sur les habits.
+ for(let n=0,bord=grp.map(q=>!!q);n<7;n++){const suite=bord.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const k=y*N+x;if(bord[k])continue;const v=[k-1,k+1,k-N,k+N].find(i=>bord[i]);if(v===undefined)continue;suite[k]=true;Z[k]=Z[v];for(let j=0;j<3;j++)px[k*3+j]=px[v*3+j]}bord=suite}
  const zones=await sharp(Z.map(z=>z*40),{raw:{width:N,height:N,channels:1}}).resize(512,512,{kernel:'nearest'}).png({palette:true}).toBuffer();
- base.setImage(await sharp(base.getImage()).resize(N,N).jpeg({quality:84}).toBuffer()).setMimeType('image/jpeg');
+ base.setImage(await sharp(px,{raw:{width:N,height:N,channels:3}}).jpeg({quality:84}).toBuffer()).setMimeType('image/jpeg');
  const nor=mat.getNormalTexture();if(nor)nor.setImage(await sharp(nor.getImage()).resize(512,512).jpeg({quality:80}).toBuffer()).setMimeType('image/jpeg');
  const mr=mat.getMetallicRoughnessTexture()||doc.createTexture('zones');mr.setName('zones').setImage(zones).setMimeType('image/png');mat.setMetallicRoughnessTexture(mr).setMetallicFactor(1).setRoughnessFactor(1).setEmissiveTexture(null).setOcclusionTexture(null);
  await doc.transform(prune(),quantize({quantizePosition:14,quantizeNormal:8,quantizeTexcoord:12,quantizeWeight:8}));const b=await io.writeBinary(doc);writeFileSync('tiles/personnages/'+nom+'.glb',b);

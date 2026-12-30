@@ -15,14 +15,14 @@ export function chargerCorps(nom,url){
  return modeles.get(nom)
 }
 function teindre(g,mat,cfg,lum){
- const [toile,x]=lire(mat.map.image,1024),cibles=[null,cfg.peau,cfg.cheveux,cfg.haut,cfg.bas,cfg.chaussures||(cfg.corps==='noa'?'#33373d':''),cfg.bas||cfg.peau];
- // Jambes nues du modèle « Jeune homme » : un pantalon et des chaussures sont peints dès qu'on en choisit.
+ const [toile,x]=lire(mat.map.image,1024),cibles=[null,cfg.peau,cfg.cheveux,cfg.haut,cfg.bas,cfg.chaussures||(cfg.corps==='noa'?'#33373d':''),cfg.peau];
+ // « Jeune homme » porte un short et le modèle est pieds nus : ses chaussures sont posées plus bas, le pied dessous prend leur couleur.
  if(cibles.some(Boolean)){const im=x.getImageData(0,0,1024,1024),d=im.data,C=cibles.map(h=>h?rgb(h):null),Z=g.zones;
   for(let y=0,i=0;y<1024;y++)for(let u=0;u<1024;u++,i+=4){const z=Math.round(Z[((y>>1)*512+(u>>1))*4]/40),c=C[z];if(!c)continue;
-   const l=.3*d[i]+.59*d[i+1]+.11*d[i+2],m=lum[z===6&&!cfg.bas?1:z]||110;
+   const l=.3*d[i]+.59*d[i+1]+.11*d[i+2],m=lum[z===6?1:z]||110;
    // Le grain et les plis de la matière d'origine restent : seule la teinte moyenne change.
    const clair=(c[0]*.3+c[1]*.59+c[2]*.11),f=z===1?.86:m<70?.62:.8,q=(l/m-1)*f,k=Math.max(.25,1+(q>0?q*(clair>170?.35:.75):q)),e=clair<50?(l-m)*.12:0;
-   if(z===1||z===6&&!cfg.bas){const r=l>1?d[i]/l:1,b=l>1?d[i+2]/l:1,rm=1.24,bm=.8;d[i]=c[0]*k*(1+(r/rm-1)*.5);d[i+1]=c[1]*k;d[i+2]=c[2]*k*(1+(b/bm-1)*.3)}
+   if(z===1||z===6){const r=l>1?d[i]/l:1,b=l>1?d[i+2]/l:1,rm=1.24,bm=.8;d[i]=c[0]*k*(1+(r/rm-1)*.5);d[i+1]=c[1]*k;d[i+2]=c[2]*k*(1+(b/bm-1)*.3)}
    else{d[i]=c[0]*k+e;d[i+1]=c[1]*k+e;d[i+2]=c[2]*k+e}}
   x.putImageData(im,0,0)}
  const t=new T.CanvasTexture(toile);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t
@@ -46,16 +46,43 @@ export async function creerCorps(perso,actifs){
   else if(COIFFE==='chapeau'){piece(tete,new T.CylinderGeometry(R*.92,R*1.06,R*1.05,22),c,X,h-R*.12,Z,{s:[1,1,1.12]});piece(tete,new T.CylinderGeometry(R*1.7,R*1.7,.007,28),c,X,h-R*.7,Z,{s:[1,1,1.08]});piece(tete,new T.CylinderGeometry(R*1.075,R*1.085,R*.2,22),'#1c1a18',X,h-R*.56,Z,{s:[1,1,1.12]})}
   if(cfg.lunettes!=='aucun'){const y=h-(y1-y0)/H*.455,z=(z1-o.z)/H-.016,sol=cfg.lunettes==='soleil',e=l*.215,r=l*.155;for(const k of [-1,1]){const v=piece(tete,new T.CircleGeometry(r*.96,20),sol?'#0c0e10':'#bcd4de',X+k*e,y,z,{t:sol?.93:.2,r:.15,d:1});v.scale.y=.8;const m=piece(tete,new T.TorusGeometry(r,.0014,6,24),'#17181a',X+k*e,y,z);m.scale.y=.8;piece(tete,new T.BoxGeometry(.0024,.003,p*.55),'#17181a',X+k*l*.47,y+.002,z-p*.27)}piece(tete,new T.BoxGeometry(l*.13,.0026,.003),'#17181a',X,y+.003,z)}
  }
+ if(cfg.corps==='noa')for(const c of ['Left','Right']){const p=accroche(c+'Foot'),f=mesurerPied(g,c);if(!p)continue;const k=cfg.chaussures||'#33373d',q=new T.Group();q.rotation.y=f.a;p.add(q);
+   // Basket : [avancée du talon au bout, largeur, hauteur], puis semelle claire. Largeur et longueur suivent le pied.
+   const L=f.z1-f.z0+.009,W=(f.x1-f.x0)/2+.001,cx=(f.x0+f.x1)/2,forme=(S,bas)=>{const V=[],I=[],M=14;for(const [t,w,h] of S)for(let i=0;i<=M;i++){const a=Math.PI*i/M,x=Math.cos(a),y=Math.sin(a);V.push(cx+Math.sign(x)*Math.abs(x)**.62*w*W,bas-f.haut+y**.62*h,f.z0-.004+t*L)}for(let r=0;r<S.length-1;r++)for(let i=0;i<M;i++){const o=r*(M+1)+i,n=o+M+1;I.push(o,o+1,n,o+1,n+1,n)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(V,3));G.setIndex(I);G.computeVertexNormals();return G};
+   piece(q,forme([[0,.02,.02],[.012,.5,.043],[.06,.7,.05],[.16,.76,.052],[.3,.76,.05],[.42,.8,.044],[.55,.9,.036],[.68,.97,.03],[.8,.95,.026],[.9,.78,.022],[.96,.52,.017],[.99,.25,.011],[1,.02,.004]],.006),k,0,0,0,{d:1});
+   piece(q,forme([[-.008,.02,.004],[0,.5,.011],[.05,.76,.0125],[.2,.82,.0125],[.45,.86,.0125],[.68,1.03,.0125],[.82,1,.0125],[.92,.8,.0125],[.98,.5,.012],[1.01,.22,.01],[1.018,.02,.004]],0),k==='#f2f0ea'?'#c9c6be':'#e4e1d8',0,0,0,{d:1})}
  if(dos&&cfg.sac==='dos'&&cfg.corps!=='rocker'){
   // Dos et poitrine mesurés sur le modèle : le sac touche, les bretelles longent le torse.
   const c=cfg.couleurCoiffe,q=mesurerTete(g),H=g.haut,o=q.dos,y=v=>v-o.y/H,z=v=>(v-o.z)/H,b=(e,f,p,x,yy,zz,k=c)=>piece(dos,new T.BoxGeometry(e,f,p),k,x,yy,zz);
   b(.15,.18,.06,0,y(.7),z(q.arriere)-.032);b(.115,.075,.026,0,y(.66),z(q.arriere)-.074);b(.13,.03,.066,0,y(.795),z(q.arriere)-.03);
   for(const k of [-1,1]){let p=null;for(const [h,t] of q.torse){const a=new T.Vector3(k*.055,y(h),z(t)+.004);if(p){const m=b(.019,a.distanceTo(p)+.006,.006,0,0,0,'#23262a');m.position.copy(a).add(p).multiplyScalar(.5);m.rotation.x=Math.atan2(a.z-p.z,a.y-p.y)}p=a}b(.019,.006,Math.abs(q.torse.at(-1)[1]-q.arriere)/H+.02,k*.055,p.y,(p.z+z(q.arriere))/2,'#23262a')}}
- const mixer=new T.AnimationMixer(rig),A=n=>g.animations.find(a=>a.name===n),marche=mixer.clipAction(A('walk')),course=mixer.clipAction(A('run')),repos=A('walk').clone();repos.name='repos';const debout=mixer.clipAction(repos);
- for(const a of [marche,course,debout])a.play();debout.time=repos.duration*.035;debout.paused=true;marche.time=Math.random();course.weight=marche.weight=0;let t=0;
- const animer=(dt,v)=>{v=Math.abs(v);t+=dt;const f=Math.min(1,Math.max(0,(v-2.35)/1.85)),m=Math.min(1,v/.82);course.weight=m*f;marche.weight=m-course.weight;debout.weight=1-m;marche.timeScale=Math.min(1.55,Math.max(.28,v/1.35));course.timeScale=Math.min(1.33,Math.max(.74,v/4.8));mixer.update(Math.min(.1,Math.max(0,dt)));rig.position.y=-g.bas*s+.005*Math.sin(t*3)*(1-m)};
+ const mixer=new T.AnimationMixer(rig),A=n=>g.animations.find(a=>a.name===n),marche=mixer.clipAction(A('walk')),course=mixer.clipAction(A('run')),debout=mixer.clipAction(g.repos??=poserDebout(A('walk'),g.scene));
+ for(const a of [marche,course,debout])a.play();debout.time=Math.random()*5;marche.time=Math.random();course.weight=marche.weight=0;
+ const animer=(dt,v)=>{v=Math.abs(v);const f=Math.min(1,Math.max(0,(v-2.35)/1.85)),m=Math.min(1,v/.82);course.weight=m*f;marche.weight=m-course.weight;debout.weight=1-m;marche.timeScale=Math.min(1.55,Math.max(.28,v/1.35));course.timeScale=Math.min(1.33,Math.max(.74,v/4.8));mixer.update(Math.min(.1,Math.max(0,dt)));rig.position.y=-g.bas*s};
  animer(.01,0);
  return {g:racine,cfg,taille:cfg.taille,animer,liberer(){racine.removeFromParent();mixer.stopAllAction();mat?.map?.dispose();mat?.dispose();for(const m of aux){m.geometry.dispose();m.material.dispose()}}}
+}
+// Position debout : buste et bras à la moyenne d'un cycle de marche, jambes et bassin du modèle au repos (tendues, pieds à plat) ; la poitrine respire et la tête bouge un peu.
+function poserDebout(pas,modele){
+ const D=6,N=24,ligne=[],e=new T.Euler(),r=new T.Quaternion(),q=new T.Quaternion(),b=new T.Quaternion();
+ const bouge={Spine01:s=>[.012*Math.sin(s*2),0,.008*Math.sin(s)],Spine02:s=>[.014*Math.sin(s*2+.4),0,0],Head:s=>[.02*Math.sin(s*2+1),.09*Math.sin(s),0],LeftArm:s=>[.02*Math.sin(s*2),0,0],RightArm:s=>[.02*Math.sin(s*2+.6),0,0]};
+ for(const t of pas.tracks){const [os,quoi]=t.name.split('.'),n=t.times.length,k=t.values.length/n,m=new Array(k).fill(0);
+  for(let i=0;i<n;i++){let s=1;if(k===4){let d=0;for(let j=0;j<4;j++)d+=t.values[i*4+j]*t.values[j];s=d<0?-1:1}for(let j=0;j<k;j++)m[j]+=s*t.values[i*k+j]/n}
+  if(/^Hips$|Leg$|Foot$|Toe/.test(os)&&quoi!=='scale')modele.getObjectByName(os)[quoi].toArray(m);
+  if(quoi!=='quaternion'){ligne.push(new T.VectorKeyframeTrack(t.name,[0,D],[...m,...m]));continue}
+  b.fromArray(m).normalize();const T0=[],V=[];
+  for(let i=0;i<=N;i++){T0.push(i/N*D);q.copy(b);if(bouge[os])q.multiply(r.setFromEuler(e.set(...bouge[os](i/N*Math.PI*2))));V.push(q.x,q.y,q.z,q.w)}
+  ligne.push(new T.QuaternionKeyframeTrack(t.name,T0,V))}
+ return new T.AnimationClip('repos',D,ligne)
+}
+// Pied nu mesuré sur le modèle, dans l'axe cheville-orteils, en hauteurs de corps.
+function mesurerPied(g,cote){
+ const f=(g.pieds??={});if(f[cote])return f[cote];
+ const o=new T.Vector3(),t=new T.Vector3(),v=new T.Vector3(),H=g.haut;g.scene.getObjectByName(cote+'Foot').getWorldPosition(o);g.scene.getObjectByName(cote+'ToeBase').getWorldPosition(t);
+ const a=Math.atan2(t.x-o.x,t.z-o.z),r={a,haut:(o.y-g.bas)/H,x0:9,x1:-9,z0:9,z1:-9};
+ g.scene.traverse(m=>{if(!m.isSkinnedMesh)return;const os=m.skeleton.bones.map(q=>q.name===cote+'Foot'||q.name===cote+'ToeBase'),P=m.geometry.attributes.position,J=m.geometry.attributes.skinIndex,W=m.geometry.attributes.skinWeight;
+  for(let i=0;i<P.count;i++){let s=0;for(const k of ['getX','getY','getZ','getW'])if(os[J[k](i)])s+=W[k](i);if(s<.6)continue;m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);if((v.y-g.bas)/H>.05)continue;const x=(v.x-o.x)/H,z=(v.z-o.z)/H,X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);r.x0=Math.min(r.x0,X);r.x1=Math.max(r.x1,X);r.z0=Math.min(r.z0,Z);r.z1=Math.max(r.z1,Z)}});
+ return f[cote]=r
 }
 function mesurerTete(g){
  if(g.boiteTete)return g.boiteTete;
