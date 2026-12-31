@@ -1,6 +1,21 @@
 'use strict';
 const $=id=>document.getElementById(id),pi=Math.PI,tau=pi*2,{cos,sin,hypot,min,max,abs}=Math;
 const clamp=(v,a,b)=>max(a,min(v,b)),canvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+// Liste de nombres qui grandit, moitié moins lourde qu'un tableau ordinaire. Lue par buffer() (architecture.js).
+class Flot{
+ constructor(){this.t=new Float32Array(1536);this.length=0}
+ push(...v){const n=this.length+v.length;if(n>this.t.length){const t=new Float32Array(max(n,Math.ceil(this.t.length*1.6)));t.set(this.t.subarray(0,this.length));this.t=t}for(let i=0,j=this.length;i<v.length;i++)this.t[j++]=v[i];return this.length=n}
+}
+// Toute image dessinée passe par ici (build.mjs remplace « new T.CanvasTexture »). Une fois envoyée à la carte graphique,
+// le dessin d'origine est vidé : il doublait la mémoire. Sur téléphone, les grandes images sont réduites de moitié.
+const dessins=new Map();
+function toileTexture(c){
+ const surface=c.width*c.height;let q=c;
+ if(LEGER&&surface>250000){const k=surface>3e6?.35:.5;q=canvas(Math.round(c.width*k),Math.round(c.height*k));const x=q.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,q.width,q.height)}
+ const t=new T['CanvasTexture'](q);dessins.set(c,(dessins.get(c)||0)+1);if(q!==c)queueMicrotask(()=>lacher(c));
+ t.onUpdate=()=>{t.onUpdate=null;if(q!==c)q.width=q.height=0;else lacher(c)};return t
+}
+function lacher(c){const n=dessins.get(c)-1;if(n>0)dessins.set(c,n);else{dessins.delete(c);c.width=c.height=0}}
 let seed=2347;
 function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
 const pick=a=>a[Math.floor(rnd()*a.length)];

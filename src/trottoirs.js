@@ -39,7 +39,7 @@ function sidewalkLift(x,z,drive){
  const groups=new Map();
  const group=(x,z,type)=>{
   const key=[Math.floor(x/112),Math.floor(z/112),type].join('/');
-  if(!groups.has(key))groups.set(key,{type,p:[],uv:[],c:[]});
+  if(!groups.has(key))groups.set(key,{type,p:new Flot,uv:new Flot,c:new Flot});
   return groups.get(key)
  };
  const emit=(g,p,r=1,u=p[0]/3.7,v=p[2]/3.7)=>{

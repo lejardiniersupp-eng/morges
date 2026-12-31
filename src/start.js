@@ -7,10 +7,12 @@ import {creerCorps} from './src/enligne/corps.mjs';
 const message=msg=>document.querySelector('#load').textContent=msg;
 async function start(){
  message('Morges  ·  Lecture du relief et des relevés 3D…');
+ // Version légère pour les téléphones et petites tablettes (essai sur ordinateur : ?leger ; tout le détail : ?complet).
+ const LEGER=/[?&]leger\b/.test(location.search)||!/[?&]complet\b/.test(location.search)&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;
  // Tant que la ville se construit, la page respire entre deux modules et ignore les touches.
  let pret=false,repos=performance.now();
  for(const e of ['keydown','keyup','pointerdown','pointermove','pointerup','click','wheel','resize','blur','pagehide'])addEventListener(e,q=>{if(!pret)q.stopImmediatePropagation()},true);
- const souffle=async part=>{if(performance.now()-repos<90)return;message('Morges  ·  Construction de la ville '+Math.round(part*100)+' %');await new Promise(f=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)});repos=performance.now()};
+ const souffle=async(part,nom)=>{if(nom)window.noteMem?.(nom);if(performance.now()-repos<90)return;message('Morges  ·  Construction de la ville '+Math.round(part*100)+' %');await new Promise(f=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)});repos=performance.now()};
  // Version en ligne (serveur/) : fichiers servis à part, partie gardée sur le compte. Hors ligne, EN est nul et rien ne change.
  const EN=document.querySelector('#en-ligne')?{actifs:JSON.parse(document.querySelector('#en-ligne').textContent)}:null;
  if(EN){
@@ -36,6 +38,8 @@ async function start(){
  const [shops,places,survey]=await Promise.all([json('shops'),json('places'),json('survey')]);
  message('Morges  ·  Préparation de la scène…');
  const [walker,bystander,sports]=await Promise.all([human,extra,vehicleData].map(b=>new GLTFLoader().parseAsync(b,'')));
+ // Les habitants sont petits à l'écran : leurs images de 2048 points sont ramenées à 1024 (512 sur téléphone).
+ [walker,bystander,sports].flatMap(g=>{const L=new Set();g.scene.traverse(o=>{for(const m of [o.material].flat())if(m)for(const t of Object.values(m))if(t?.isTexture)L.add(t.source)});const n=LEGER?512:1024;return [...L].map(s=>{const i=s.data;if(!i||!(i.width>n))return;const c=document.createElement('canvas');c.width=n;c.height=Math.round(i.height*n/i.width);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);s.data=c;i.close?.()})});
  const [footways,trottoirs]=await Promise.all([json("footways"),json("trottoirs")]);
  const [gardens,streetDetails]=await Promise.all([json('gardens'),json('street')]);
  const moulin=await json('moulin');

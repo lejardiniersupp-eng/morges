@@ -24,11 +24,14 @@
  const tuile=96,lots=new Map();
  const lot=(x,z,genre)=>{
   const k=Math.floor(x/tuile)+'/'+Math.floor(z/tuile)+'/'+genre;
-  if(!lots.has(k))lots.set(k,{genre,p:[],uv:[],c:[]});
+  if(!lots.has(k))lots.set(k,genre==='haie'?{genre,p:new Flot,uv:new Flot,c:new Flot,i:[]}:{genre,p:new Flot,uv:new Flot,c:new Flot});
   return lots.get(k)
  };
  const bruit=(x,z)=>{const s=sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};
+ // Feuillage : les points sont partagés entre voisins, d'où un relief doux et cinq fois moins de mémoire.
+ const point=(g,q,u,v,c)=>{g.p.push(...q);g.uv.push(u,v);g.c.push(...c);return g.p.length/3-1};
  const quad=(g,a,b,c,d,ua,ub,va,vb,ca,cb)=>{
+  if(g.i){const n=point(g,a,ua,va,ca);point(g,b,ub,va,ca);point(g,c,ub,vb,cb);point(g,d,ua,vb,cb);g.i.push(n,n+1,n+2,n,n+2,n+3);return}
   g.p.push(...a,...b,...c,...a,...c,...d);
   g.uv.push(ua,va,ub,va,ub,vb,ua,va,ub,vb,ua,vb);
   g.c.push(...ca,...ca,...cb,...ca,...cb,...cb)
@@ -58,7 +61,7 @@
  // Profil bombé d'une haie taillée : (décalage, hauteur) relatifs, puis assombrissement au pied.
  const profil=[[-.5,-.06,.36],[-.53,.42,.72],[-.46,.86,1],[-.24,1,1.14],[.24,1,1.14],[.46,.86,1],[.53,.42,.72],[.5,-.06,.36]];
  for(const [h,w,rgb,p] of mesures.haies){
-  const pts=pas(p,1.3),coul=profil.map(q=>teinte(rgb,q[2]*1.75,feuille));
+  const pts=pas(p,LEGER?2.6:1.3),coul=profil.map(q=>teinte(rgb,q[2]*1.75,feuille));
   const anneau=pts.map(q=>{
    const base=groundY(q.x,q.z);
    return profil.map(([o,y],i)=>{
@@ -67,12 +70,11 @@
     return [x,y<0?groundY(x,z)+y:base+y*h+(y>.8?r*.17:0),z]
    })
   });
-  for(let i=1;i<pts.length;i++){
-   const g=lot(pts[i].x,pts[i].z,'haie'),a=anneau[i-1],b=anneau[i];let v=0;
-   for(let j=1;j<profil.length;j++){
-    const dv=hypot((profil[j][0]-profil[j-1][0])*w,(profil[j][1]-profil[j-1][1])*h);
-    quad(g,a[j-1],b[j-1],b[j],a[j],pts[i-1].s/1.7,pts[i].s/1.7,v/1.7,(v+dv)/1.7,coul[j-1],coul[j]);v+=dv
-   }
+  const tour=[0];for(let j=1;j<profil.length;j++)tour.push(tour[j-1]+hypot((profil[j][0]-profil[j-1][0])*w,(profil[j][1]-profil[j-1][1])*h)/1.7);
+  const rangee=(g,i)=>{const n=g.p.length/3;for(let j=0;j<profil.length;j++)point(g,anneau[i][j],pts[i].s/1.7,tour[j],coul[j]);return n};
+  for(let i=1,g=null,a=0;i<pts.length;i++){
+   const k=lot(pts[i].x,pts[i].z,'haie');if(k!==g){g=k;a=rangee(g,i-1)}
+   const b=rangee(g,i);for(let j=1;j<profil.length;j++)g.i.push(a+j-1,b+j-1,b+j,a+j-1,b+j,a+j);a=b
   }
   // Les deux bouts sont fermés.
   for(const [q,sens] of [[anneau[0],1],[anneau.at(-1),-1]]){
@@ -99,15 +101,15 @@
  }
  // Buissons isolés : demi-sphères bosselées, même feuillage.
  for(const [x,z,r,h,rgb] of mesures.massifs){
-  const g=lot(x,z,'haie'),y=groundY(x,z),n=r>1.4?9:7,m=h>1.9*r?4:3;
+  const g=lot(x,z,'haie'),y=groundY(x,z),n=LEGER?6:r>1.4?9:7,m=LEGER||h<=1.9*r?3:4;
   const pt=(i,j)=>{
    // Port plein et arrondi : le pied à peine rentré, le ventre large, jamais un cône.
    const a=(i%n)*tau/n,e=j/m*pi*.5,k=.84+.3*bruit(x+(i%n)*1.3,z+j*2.7),R=r*(j===m?.12:Math.pow(cos(e*.97),.45)*(j?1:.86))*k;
    return [x+cos(a)*R,y-.05+h*sin(e)*(j===m?1:k),z+sin(a)*R]
   };
   const c=[.42,.8,1.02,1.12,1.2].map(k=>teinte(rgb,k*1.75,feuille));
-  for(let j=0;j<m;j++)for(let i=0;i<n;i++)
-   quad(g,pt(i+1,j),pt(i,j),pt(i,j+1),pt(i+1,j+1),(i+1)*tau*r/n/1.7,i*tau*r/n/1.7,j*h/m/1.7,(j+1)*h/m/1.7,c[j],c[j+1])
+  const o=g.p.length/3;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)point(g,pt(i,j),i*tau*r/n/1.7,j*h/m/1.7,c[j]);
+  for(let j=0;j<m;j++)for(let i=0;i<n;i++){const q=o+j*(n+1)+i;g.i.push(q+1,q,q+n+1,q+1,q+n+1,q+n+2)}
  }
  function feuillage(){
   const t=canvas(512),c=t.getContext('2d');let s=9127;const al=()=>((s=s*16807%2147483647)/2147483647);

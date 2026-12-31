@@ -215,9 +215,9 @@
 {
  const groupes=new Map(),avant=renderBlocks.length;
  for(const b of renderBlocks){
-  const g=b.geometry;if(b.isInstancedMesh||!b.isMesh||Array.isArray(b.material)||b.material.transparent||g.index||g.groups.length||Object.keys(b.userData).length||b.children.length||b.parent!==scene||b.position.lengthSq()||b.rotation.x||b.rotation.y||b.rotation.z||b.scale.x!==1||b.customDepthMaterial)continue;
+  const g=b.geometry;if(b.isInstancedMesh||!b.isMesh||Array.isArray(b.material)||b.material.transparent||g.groups.length||Object.keys(b.userData).length||b.children.length||b.parent!==scene||b.position.lengthSq()||b.rotation.x||b.rotation.y||b.rotation.z||b.scale.x!==1||b.customDepthMaterial)continue;
   if(!g.boundingSphere)g.computeBoundingSphere();const {center,radius}=g.boundingSphere;if(!(radius<140))continue;
-  const cle=[b.material.uuid,b.name,b.receiveShadow,Object.entries(g.attributes).map(([k,a])=>k+a.itemSize+a.array.constructor.name+a.normalized).sort(),Math.floor(center.x/120),Math.floor(center.z/120)].join('|');
+  const cle=[b.material.uuid,b.name,b.receiveShadow,!!g.index,Object.entries(g.attributes).map(([k,a])=>k+a.itemSize+a.array.constructor.name+a.normalized).sort(),Math.floor(center.x/120),Math.floor(center.z/120)].join('|');
   if(!groupes.has(cle))groupes.set(cle,[]);groupes.get(cle).push(b)
  }
  const ote=new Set(),neufs=[];
@@ -225,11 +225,18 @@
   if(L.length<2)continue;const g=new T.BufferGeometry();
   for(const [k,a] of Object.entries(L[0].geometry.attributes)){
    const n=L.reduce((s,b)=>s+b.geometry.attributes[k].array.length,0),t=new a.array.constructor(n);let i=0;for(const b of L){const q=b.geometry.attributes[k].array;t.set(q,i);i+=q.length}
-   g.setAttribute(k,new T.BufferAttribute(t,a.itemSize,a.normalized))
+   const q=new T.BufferAttribute(t,a.itemSize,a.normalized);if(a.isFloat16BufferAttribute)q.isFloat16BufferAttribute=true;g.setAttribute(k,q)
+  }
+  if(L[0].geometry.index){
+   const n=L.reduce((s,b)=>s+b.geometry.index.count,0),t=g.attributes.position.count>65535?new Uint32Array(n):new Uint16Array(n);let i=0,o=0;
+   for(const b of L){const q=b.geometry.index.array;for(let k=0;k<q.length;k++)t[i++]=q[k]+o;o+=b.geometry.attributes.position.count}
+   g.setIndex(new T.BufferAttribute(t,1))
   }
   g.computeBoundingSphere();const m=new T.Mesh(g,L[0].material);m.name=L[0].name;m.castShadow=true;m.receiveShadow=L[0].receiveShadow;m.visible=false;neufs.push(m);
-  for(const b of L){ote.add(b);scene.remove(b);b.geometry.dispose()}
+  for(const b of L){ote.add(b);scene.remove(b);b.geometry.dispose();b.geometry.attributes={};b.geometry.index=null}
+  L.length=0
  }
  const reste=renderBlocks.filter(b=>!ote.has(b));renderBlocks.length=0;for(const b of reste)renderBlocks.push(b);for(const m of neufs){scene.add(m);renderBlocks.push(m)}
+ ote.clear();groupes.clear();
  console.info('Lots de dessin : '+avant+' → '+renderBlocks.length)
 }

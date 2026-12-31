@@ -27,8 +27,8 @@ for(let k=3;k>=0;k--){
  horizon.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false,toneMapped:false})))
 }
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
-sun.castShadow=true;scene.add(sun.target);sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-52,right:52,top:52,bottom:-52,near:1,far:230});
+sun.castShadow=true;scene.add(sun.target);sun.shadow.mapSize.set(LEGER?1024:2048,LEGER?1024:2048);
+{const p=LEGER?34:52;Object.assign(sun.shadow.camera,{left:-p,right:p,top:p,bottom:-p,near:1,far:230})}
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00014;sun.shadow.normalBias=.024;
 function lighting(x,z,y){
  horizon.position.set(x,y,z);

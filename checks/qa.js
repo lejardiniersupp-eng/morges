@@ -1,4 +1,12 @@
 window.testAPI={
+ // Mémoire prise par la ville : géométries et textures, en Mo, par famille.
+ memoire:()=>{
+  const G=new Set(),X=new Map(),fam={},vois=(o,k)=>{for(const a of [...Object.values(o.attributes),o.index])if(a){const t=a.isInterleavedBufferAttribute?a.data.array:a.array;if(!t||G.has(t.buffer))continue;G.add(t.buffer);fam[k]=(fam[k]||0)+t.byteLength/1e6}};
+  let tri=0,lots=0;scene.traverse(o=>{if(!o.geometry)return;lots++;const k=(renderBlocks.includes(o)?'bloc ':'')+(o.name||o.material?.type||o.type);vois(o.geometry,k);if(o.isInstancedMesh)fam[k+' inst']=(fam[k+' inst']||0)+o.instanceMatrix.array.byteLength/1e6;
+   for(const m of [o.material].flat())if(m)for(const v of Object.values(m))if(v?.isTexture&&v.image)X.set(v,(v.name||k)+' '+v.image.width+'×'+v.image.height)});
+  const tex=[...X].map(([t,k])=>[t.image.width*t.image.height*(t.type===T.HalfFloatType?8:4)*(t.generateMipmaps?1.33:1)/1e6,k]).sort((a,b)=>b[0]-a[0]);
+  return {lots,geo:Object.values(fam).reduce((a,b)=>a+b,0),familles:Object.entries(fam).sort((a,b)=>b[1]-a[1]).slice(0,22).map(([k,v])=>k+' '+v.toFixed(1)),tex:tex.reduce((a,b)=>a+b[0],0),textures:tex.slice(0,22).map(([v,k])=>k+' '+v.toFixed(1)),nbTex:tex.length,info:{...gl.info.memory},rendu:{...gl.info.render}}
+ },
  // Vue verticale à l'échelle, pour comparer avec la photo aérienne (usine/controle.py).
  dessus:(x,z,demi,taille=640)=>{
   testAPI.place(x,z,0,.4);const v=[hero.g.visible,gl.shadowMap.enabled],o=new T.OrthographicCamera(-demi,demi,demi,-demi,1,400),r=gl.getSize(new T.Vector2()),k=gl.getPixelRatio();

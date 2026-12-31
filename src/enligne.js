@@ -80,7 +80,7 @@ function entreeEnLigne(neuf){
  let garde=0;const garder=async k=>{const l=[...EN.sales];if(!l.length)return;EN.sales.clear();const b={};for(const c of l)b[c]=EN.sauvegarde[c];const s=JSON.stringify(b);try{const r=await fetch('/api/sauvegarde',{method:'POST',headers:{'content-type':'application/json'},body:s,keepalive:k&&s.length<6e4});if(!r.ok)throw 0}catch{for(const c of l)EN.sales.add(c)}};
  setInterval(()=>garder(false),12000);addEventListener('pagehide',()=>{save();garder(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();garder(true)}});
  // ---- Parler, saluer, proposer
- const parler=o=>{champ.hidden=!o;keys.clear();if(o)champ.focus();else{champ.value='';champ.blur()}};
+ champ.enterKeyHint='send';const parler=o=>{champ.hidden=!o;document.body.classList.toggle('ecrit',o);keys.clear();if(o)champ.focus();else{champ.value='';champ.blur()}};
  function rencontrer(j){ouvrirCarte('<h2>'+net(j.pseudo)+'</h2><p>Numéro de téléphone : '+j.numero+'</p><div class="l"><button class="or" id="n1">Enregistrer le contact</button><button id="n2">Lui écrire</button><button data-fermer>Fermer</button></div><p class="er" id="n3"></p>');
   $('n1').onclick=async()=>{try{await api('POST','contacts',{numero:j.numero});fermer();tell(j.pseudo+' est dans tes contacts')}catch(e){$('n3').textContent=e.message}};$('n2').onclick=()=>{fermer();window.morgesTelephone('fil',j.numero,j.pseudo)}}
  function quiEstLa(){const L=[...joueurs.values()];ouvrirCarte('<h2>En ligne</h2><p>'+(L.length?'Fais-toi guider jusqu’à un joueur ou rejoins-le tout de suite.':'Personne d’autre pour l’instant. Envoie le lien à un ami.')+'</p><ul>'+L.map(j=>'<li><span>'+net(j.pseudo)+'<small>'+(j.vu?'à '+Math.round(hypot(j.x-X,j.z-Z))+' m':'entre dans la ville')+'</small></span>'+(j.vu?'<button data-gps="'+j.id+'">GPS</button><button data-voir="'+j.id+'">Rejoindre</button>':'')+'</li>').join('')+'</ul><button data-fermer>Fermer</button>');
@@ -106,8 +106,8 @@ function entreeEnLigne(neuf){
   if(EN.admin)bouton('Administration',()=>open('/admin','_blank','noopener'));
   bouton('Se déconnecter',async()=>{save();await garder(false);fini=true;try{await api('POST','deconnexion',{})}catch{}location.replace('/')});
   bouton('Changer de personnage',async()=>{save();await garder(false);fini=true;location.href='/?perso'});
-  bouton('Joueurs en ligne · J',()=>{overlay('');quiEstLa()});bouton('Proposer une amélioration · O',()=>{overlay('');proposer()});
-  const p=document.createElement('p');p.textContent='Entrée pour parler aux joueurs proches, T pour leur écrire. Ta partie est gardée sur ton compte.';$('play').before(p);$('reset').textContent='Repartir du port'}
+  bouton('Joueurs en ligne'+(TACTILE?'':' · J'),()=>{overlay('');quiEstLa()});bouton('Proposer une amélioration'+(TACTILE?'':' · O'),()=>{overlay('');proposer()});
+  const p=document.createElement('p');p.textContent=(TACTILE?'La bulle pour parler aux joueurs proches, le téléphone pour leur écrire.':'Entrée pour parler aux joueurs proches, T pour leur écrire.')+' Ta partie est gardée sur ton compte.';$('play').before(p);$('reset').textContent='Repartir du port'}
  // ---- Téléphone : vrais contacts, vrais messages
  let nonLus=0,rafraichirFil=null;const pastille=()=>{const b=$('pocket-toggle');if(!b)return;let i=b.querySelector('i');if(!i){i=document.createElement('i');i.style.cssText='position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:#e2473c;color:#fff;font:800 12px/19px "Segoe UI",sans-serif;padding:0 5px';b.append(i)}i.hidden=!nonLus;i.textContent=nonLus};
  async function lister(o,titre){
@@ -125,7 +125,8 @@ function entreeEnLigne(neuf){
    const f=o.body.querySelector('#filform'),i=f.querySelector('input');i.value=avant;i.focus();o.body.scrollTop=1e6;f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!t)return;i.value='';try{await api('POST','messages',{a:num,texte:t});peindre()}catch(x){i.value=t;o.body.querySelector('#filmsg').textContent=x.message}}};
   rafraichirFil=n=>{if(n===num&&o.ecran()==='fil'+num){nonLus=max(0,nonLus-1);pastille();peindre()}};await peindre()
  }
- ligne={joueurs,relier:()=>ouvert,pas,tel(nom,o){if(nom==='Contacts'||nom==='Téléphone'||nom==='Messages'){lister(o,nom);return true}return false},fil};
+ if(TACTILE)champ.onblur=()=>{if(!champ.hidden)parler(false)};
+ ligne={joueurs,relier:()=>ouvert,pas,parler:()=>parler(true),proposer,tel(nom,o){if(nom==='Contacts'||nom==='Téléphone'||nom==='Messages'){lister(o,nom);return true}return false},fil};
  api('GET','contacts').then(L=>{nonLus=L.reduce((s,c)=>s+c.nonlus,0);pastille()}).catch(()=>{});
- compter();relier();tell(neuf?'Bienvenue à Morges, '+EN.pseudo:'Bon retour, '+EN.pseudo);if(neuf)setTimeout(()=>noter('Tu arrives à la gare. <b>Entrée</b> pour parler, <b>V</b> près d’un joueur, <b>J</b> pour voir qui est là, <b>O</b> pour proposer une amélioration.',26),2500)
+ compter();relier();tell(neuf?'Bienvenue à Morges, '+EN.pseudo:'Bon retour, '+EN.pseudo);if(neuf)setTimeout(()=>noter(TACTILE?'Tu arrives à la gare. Le manche te fait marcher, glisse un doigt pour regarder. La bulle à droite sert à <b>parler</b>, l’ampoule à <b>proposer</b> une amélioration.':'Tu arrives à la gare. <b>Entrée</b> pour parler, <b>V</b> près d’un joueur, <b>J</b> pour voir qui est là, <b>O</b> pour proposer une amélioration.',26),2500)
 }

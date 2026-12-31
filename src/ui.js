@@ -1,10 +1,11 @@
 let W,H,dpr,lastHUD=-1,lastSave=0,previous=0,wasDriving=null;
-let eco=false;
+// Qualité : pleine, ou allégée sur téléphone. Si l'image saccade plusieurs secondes, elle baisse d'un cran toute seule (finesse, puis ombres, puis distance).
+let eco=LEGER,cran=0,qualiteChoisie=false;
 const visits=[[-179,-469.2,-1.04,.108],[-223,-448,-.909,.14],[36.72,43.7,.257,.218],[-184,-442,1.49,-.17],[48,44,-.88,.084],[112,-246,.61,.108],[-13.32,-405.38,2.129,.09],[45.8,-368.22,-1.012,.095],[153,-303,.62,.074],[185,-107,-.88,-.105],[-950,-1194,1.38,-.12],[-821,-49,-1.9,-.105],[227,-1652,0.21,-.05],[210,-280,2.125,-.33],[267,-207,-.69,-.096],[52,-170,-.15,-.24],[-181.28,-479.44,-pi/4,.049],[30.1,-149.5,2.27,-.12],[-139.71,-1249.93,2.12,.086],[-1311.7,388.8,2.309,0.079],[-1818.14,734.46,2.597,0.075],[-1575,1,-1.92,0.086],[-657.74,-646.26,0.686,0.125],[-738.26,-623.69,0.96,0.19],[-251,-481.73,-0.92,0.075],[-143,-345,-0.598,0.1],[-181.73,-393.15,-2.307,.05],[-205.86,-384.39,-2.356,.13],[-1217.36,462.8,-2.05,.097],[-163,-395,-.28,.14],[-555.1,-904.75,-.864,.17],[-685,344.4,-1.13,.155],[25.74,-60.1,2.29,.163],[260.08,-200.35,-.735,.095],[365,-740,2.28,.19],[-636,-1290,2.89,.155],[-1670.5,825.8,1.0603,.145],[-1400.4,916.4,2.6579,.158],[-1620,1032.2,-.814,.143],[-1202.3,532.8,-.451,.155],[935,-1438.5,0.813,0.16],[1081.2,-1571.05,0.869,0.19],[1237.5,-1704.26,0.88,0.18],[299.05,-1392.42,2.86,0.17],[1162.74,-1160.17,1.39,0.17],[1325.71,-1191.25,4.547,0.16],[1297.5,-1206.3,2.994,0.183],[1590.8,-1237.44,4.58,0.155],[1154.3,-1633.7,0.885,0.16],[-190.85,-416.41,2.368,.177],[-197.12,-414.95,-.82,.193],[-764.9,-619.5,2.353,.19],[-634.28,-520.31,2.035,.172],[-13.287,-1095.733,1.395,0.177],[8.036,-1098.484,0.487,0.177],[-370.183,-797.039,-2.647,0.177],[-414.989,-801.313,2.202,0.177],[124.783,-1242.207,2.073,0.177],[216.03,-400.45,1.815,-.148],[214.5,-389.2,-1.52,-.086],[-372.21,-789.83,.927,.143],[-351.07,-757.18,2.122,0.137],[-209.56,-709.26,1.974,0.173],[-1496.8,734.35,2.65,0.118],[-11.44,-321.45,0.36,0.143],[242.94,-336.11,-0.35,0.136],[205.3,-382.93,2.01,-0.115],[205,-383.1,4.25,-0.12],[97.77,-485,1.082,0.147],[-1510.598,-151.264,0.988,0.16],[200.1,-372.1,2.06,-0.154],[-1049.525,702.345,0.439,0.16],[17.117,-732.386,0.986,0.16],[-1143.598,323.315,2.449,0.16],[-957.385,702.106,0.573,0.16],[-1537.419,-131.83,4.087,.178],[-1596.508,-103.223,2.395,.178],[-1588.606,-53.319,3.128,.178],[-1612.641,20.91,.906,.178],[-834.906,82.144,.0364,.185],[-851.464,-94.308,2.4349,.185],[-1180.87,-396.968,.968,.185],[-5.517,-212.036,.875,.185],
  [-422.61,-450.70,2.034,.123],[-402.91,-414.20,.075,.109],[198.29,-363.69,2.22,.07],[-1521.64,-1482.21,-2.22,.164],[-315.45,-527.83,.13,.04]];
 function travel(i){
  let [x,z,a,p]=visits[i];
- if(car&&i>=5&&![19,20,21].includes(i)){tell('Zone piétonne · Descends avec F avant de t’y rendre');overlay('');return}
+ if(car&&i>=5&&![19,20,21].includes(i)){tell(TACTILE?'Zone piétonne · Descends de voiture avant de t’y rendre':'Zone piétonne · Descends avec F avant de t’y rendre');overlay('');return}
  if(car&&blocked(x,z,a)){tell('Espace insuffisant, descends de voiture');overlay('');return}
  if(!car&&occupied(x,z,.4))x+=2.45;
  X=x;Z=z;speed=corner=0;playerLevel=level(x,z);camHigh=false;distCam=9;
@@ -13,18 +14,28 @@ function travel(i){
 $('station').onclick=()=>travel(0);
 for(let el of document.querySelectorAll('[data-view]'))el.onclick=()=>travel(+el.dataset.view);
 $('clean').onclick=()=>{document.body.classList.toggle('clean');overlay('')};
+$('quality').textContent='Qualité graphique · '+(eco?'Fluide':'Élevée');
 $('quality').onclick=()=>{
- eco=!eco;
+ eco=!eco;qualiteChoisie=true;cran=0;
  $('quality').textContent='Qualité graphique · '+(eco?'Fluide':'Élevée');
  gl.shadowMap.enabled=!eco;
  scene.traverse(obj=>{if(obj.material)obj.material.needsUpdate=true});resize()
 };
 const ctx=$('hud').getContext('2d'),mini=$('mini').getContext('2d'),atlas=$('map').getContext('2d'),labels=[];
 function resize(){
- W=innerWidth;H=innerHeight;dpr=eco?min(1,920/W,635/H):min(1.6,devicePixelRatio);
+ W=innerWidth;H=innerHeight;dpr=LEGER?min(devicePixelRatio,(eco?1.4:1.9)*[1,.78,.78,.62][cran]):eco?min(1,920/W,635/H):min(1.6,devicePixelRatio);
  gl.setPixelRatio(dpr);gl.setSize(W,H,false);
  camera.aspect=W/H;camera.fov=W<H?74:58;camera.updateProjectionMatrix();
  $('hud').width=W*dpr;$('hud').height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)
+}
+// Mesure de la fluidité : moyenne lissée du temps d'image, relevée quand on joue vraiment.
+let cadence=1/60,mesureDepuis=0;
+function surveillerFluidite(dt){
+ if(window.testAPI||qualiteChoisie||document.hidden||!dt){return}
+ cadence+=(min(dt,.2)-cadence)*min(1,dt*.6);mesureDepuis+=dt;if(mesureDepuis<9||cadence<(LEGER?.036:.042))return;
+ mesureDepuis=3;cadence=1/60;
+ if(LEGER){if(cran>2)return;cran++;if(cran===2){gl.shadowMap.enabled=false;scene.traverse(o=>{for(const m of [o.material].flat())if(m)m.needsUpdate=true})}resize()}
+ else if(!eco){$('quality').onclick();tell('Graphismes allégés pour garder un jeu fluide')}
 }
 function tell(msg){$('toast').textContent=msg;$('toast').style.opacity=1;tipTime=2.4}
 function overlay(name){
@@ -235,6 +246,7 @@ function frame(t){
   if(elapsed-lastHUD>.1){status();lastHUD=elapsed}
   if(elapsed-lastSave>4){save();lastSave=elapsed}
  }
+ surveillerFluidite(mode?0:dt);
  if(EN)ligne?.pas();
  requestAnimationFrame(frame)
 }

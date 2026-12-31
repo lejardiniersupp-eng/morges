@@ -81,6 +81,7 @@ const walkGraph=(()=>{
  for(let p of pavementLines)addLine(p,0);
  for(let p of roads.walk)addLine([[p[0],p[1]],[p[2],p[3]]],1);
  for(let line of (typeof shops!=='undefined'&&shops.axes||[]))addLine(line,2);
+ bins.clear();seen.clear();
  return {nodes,edges,clearLine,clearJoin}
 })();
 const walkers=peds.map((npc,i)=>({npc,id:i,edge:-1,progress:0,dir:1,wait:0,active:false,walkSpeed:1.08+.11*(i%5),last:-1}));
@@ -113,7 +114,7 @@ function nextWalkEdge(w,nodeId){
 }
 function updatePedestrians(dt){
  if(!walkGraph.edges.length){for(let w of walkers)w.npc.g.visible=false;return}
- const visibleRange=eco?45:78,maxVisible=eco?3:peds.length;let visible=0;
+ const visibleRange=eco?45:78,maxVisible=LEGER?7:eco?3:peds.length;let visible=0;
  for(let w of walkers){
   let pt=w.active?pointOnWalk(w):null;
   if(pt&&hypot(pt[0]-X,pt[1]-Z)>105){w.active=false;pt=null}

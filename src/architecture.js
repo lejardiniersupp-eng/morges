@@ -104,13 +104,32 @@ function material(kind){
  return materialBank.get(kind)
 }
 function displayBlock(geo,mat){
- geo.computeBoundingSphere();
+ geo.computeBoundingSphere();tasser(geo);
  let mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh);renderBlocks.push(mesh);return mesh
 }
+// Les listes de départ sont vidées aussitôt : gardées jusqu'au bout du chargement, elles doublaient la mémoire nécessaire.
+function vider(o){for(const k in o)if(Array.isArray(o[k])||o[k] instanceof Flot)o[k]=[]}
+// Un rectangle arrive en deux triangles, soit six points dont deux répétés : on n'en garde que quatre et leur ordre.
+// La ville tient ainsi dans moitié moins de mémoire. Un lot qui donne déjà son ordre (arrays.i) passe tel quel.
 function buffer(arrays){
- let g=new T.BufferGeometry();
- for(let [k,n,a] of [['position',3,arrays.p],['color',3,arrays.c],['uv',2,arrays.uv]])if(a)g.setAttribute(k,new T.Float32BufferAttribute(a,n));
- g.computeVertexNormals();return g
+ const g=new T.BufferGeometry(),A=[['position',3,arrays.p],['color',3,arrays.c],['uv',2,arrays.uv]].filter(q=>q[2]).map(([k,n,a])=>[k,n,a instanceof Flot?a.t.subarray(0,a.length):a]);
+ if(arrays.i){for(const [k,n,a] of A)g.setAttribute(k,new T.Float32BufferAttribute(a,n));g.setIndex(arrays.i);vider(arrays);g.computeVertexNormals();return g}
+ const total=arrays.p.length/3,pareil=(i,j)=>{for(const [,n,a] of A)for(let k=0;k<n;k++)if(a[i*n+k]!==a[j*n+k])return false;return true};
+ const pris=new Uint32Array(total),ordre=total>65535?new Uint32Array(total):new Uint16Array(total);let n=0;
+ for(let v=0;v<total;v+=3){
+  const b=n;pris[n++]=v;pris[n++]=v+1;pris[n++]=v+2;ordre[v]=b;ordre[v+1]=b+1;ordre[v+2]=b+2;
+  if(v+5>=total)continue;
+  if(pareil(v+3,v+2)&&pareil(v+5,v)){pris[n++]=v+4;ordre[v+3]=b+2;ordre[v+4]=b+3;ordre[v+5]=b;v+=3}
+  else if(pareil(v+3,v)&&pareil(v+4,v+2)){pris[n++]=v+5;ordre[v+3]=b;ordre[v+4]=b+2;ordre[v+5]=b+3;v+=3}
+ }
+ for(const [k,m,a] of A){const t=new Float32Array(n*m);for(let i=0,j=0;i<n;i++)for(let q=0,o=pris[i]*m;q<m;q++)t[j++]=a[o+q];g.setAttribute(k,new T.BufferAttribute(t,m))}
+ vider(arrays);g.setIndex(new T.BufferAttribute(ordre,1));g.computeVertexNormals();return g
+}
+// Normales sur 4 octets au lieu de 12, couleurs sur 6 au lieu de 12 : aucune différence à l'œil.
+function tasser(g){
+ const {normal:n,color:c}=g.attributes;
+ if(n?.array instanceof Float32Array&&n.itemSize===3){const a=n.array,t=new Int8Array(n.count*4);for(let i=0,j=0;i<a.length;i+=3,j+=4){t[j]=Math.round(a[i]*127);t[j+1]=Math.round(a[i+1]*127);t[j+2]=Math.round(a[i+2]*127)}g.setAttribute('normal',new T.BufferAttribute(t,4,true))}
+ if(c?.array instanceof Float32Array&&c.itemSize===3){const a=c.array,t=new Uint16Array(a.length);let v=0,h=T.DataUtils.toHalfFloat(0);for(let i=0;i<a.length;i++){if(a[i]!==v)h=T.DataUtils.toHalfFloat(v=a[i]);t[i]=h}const q=new T.BufferAttribute(t,3);q.isFloat16BufferAttribute=true;g.setAttribute('color',q)}
 }
 // Deux pans levés séparément des corps de bâtiment. La photo 2026 et le
 // raster de surface confirment le décrochement de hauteur. Fermer uniquement

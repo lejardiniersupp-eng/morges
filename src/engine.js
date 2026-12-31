@@ -247,10 +247,13 @@ function actionTour(){
  if(mission&&stage>=stops.length)stage=0;
  navigate(mission?stops[stage]:null);overlay('');tell(mission?'Circuit de Morges  ·  Suis le tracé jaune':'Balade libre');save()
 }
+// Manche tactile (src/tactile.js) : direction de -1 à 1, et force.
+const manche={x:0,y:0,force:0};
 function move(dt){
  let up=keys.has('z')||keys.has('w')||keys.has('arrowup'),down=keys.has('s')||keys.has('arrowdown'),
  left=keys.has('q')||keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright'),
  f=+up- +down,r=+right- +left,hand=keys.has(' '),spin=1-Math.exp(-dt*9);
+ if(manche.x||manche.y){r=manche.x;f=-manche.y;if(car)f=abs(f)<.3?0:Math.sign(f)}
  if(car){
   let grade=(level(X+sin(heading),Z-cos(heading),playerLevel)-level(X-sin(heading),Z+cos(heading),playerLevel))/2;
   let spec=carSpecs(car),target=f>0?spec.max:f<0?-10:0;
@@ -264,10 +267,10 @@ function move(dt){
   if(!blocked(X,Z,a))heading=a;
   // le retour de la vue derrière la voiture est réglé dans vue.js
  }else{
-  let running=keys.has('shift')||hand;
+  let running=keys.has('shift')||hand||manche.force>.88;
   // Le personnage se tourne vers la direction demandée et avance devant lui ; la vue, elle, ne bouge pas.
   const cap=bearing+Math.atan2(r,f),face=f||r?max(.3,cos(cap-heading)):1;
-  speed+=((f||r?(running?5.6:2.25)*face:0)-speed)*spin;
+  speed+=((f||r?(running?5.6:2.25*(manche.force?max(.45,manche.force):1))*face:0)-speed)*spin;
   if(f||r)heading=steer(heading,cap,1-Math.exp(-dt*(running?11:14)));
  }
  const a=heading;
@@ -281,7 +284,7 @@ function move(dt){
   if(!blocked(X,Z+dz,heading))Z+=dz
  }else{
   if(barriereAcces(X+dx,Z+dz,1.25)&&elapsed>collideTime){tell('Accès privé · reprends la voie publique');collideTime=elapsed+2}
-  if(abs(speed)>5&&elapsed>collideTime){tell('Obstacle  ·  Recule avec S ou appuie sur R');collideTime=elapsed+3}
+  if(abs(speed)>5&&elapsed>collideTime){tell(TACTILE?'Obstacle  ·  Recule, ou ouvre la pause pour revenir sur la route':'Obstacle  ·  Recule avec S ou appuie sur R');collideTime=elapsed+3}
   speed=0
  }
  let ty=level(X,Z,playerLevel);
@@ -336,8 +339,10 @@ function follow(dt){
  for(let b of renderBlocks){
   let {center,radius}=b.userData.bounds||b.geometry.boundingSphere;
   let dist=hypot(center.x-X,center.z-Z)-radius;
-  b.visible=dist<(['Vitrine','Entrées','Numéros de rue'].includes(b.name)?(eco?55:132):b.material===leafMat?(eco?110:220):(eco?240:405));
-  b.castShadow=dist<83&&!b.userData.noShadow
+  b.visible=dist<(['Vitrine','Entrées','Numéros de rue'].includes(b.name)?(eco?55:132):b.material===leafMat?(eco?110:220):(eco?(cran>2?170:240):405));
+  b.castShadow=dist<83&&!b.userData.noShadow;
+  // Téléphone : un quartier quitté depuis longtemps rend sa place à la carte graphique ; il y revient si on y retourne.
+  if(LEGER){if(b.visible)b.vuA=elapsed;else if(b.vuA!==undefined&&elapsed-b.vuA>20&&dist>320){b.geometry.dispose();b.vuA=undefined}}
  }
 
 }

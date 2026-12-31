@@ -2,7 +2,7 @@
 const pieces=new Map(),swatches=new Map();
 function face(a,b,c,d,color){
  let key=Math.floor(a[0]/120)+':'+Math.floor(a[2]/120);
- if(!pieces.has(key))pieces.set(key,{p:[],c:[]});
+ if(!pieces.has(key))pieces.set(key,{p:new Flot,c:new Flot});
  let g=pieces.get(key);
  if(!swatches.has(color))swatches.set(color,new T.Color(color).toArray());
  let col=swatches.get(color);
@@ -198,7 +198,7 @@ const leafMat=new T.MeshLambertMaterial({map:canopy(),alphaTest:.40,side:T.Doubl
 const clusters=new Map();
 for(let [x,z,h] of city.trees){
  let key=Math.floor(x/110)+':'+Math.floor(z/110);
- if(!clusters.has(key))clusters.set(key,{p:[],uv:[],c:[]});
+ if(!clusters.has(key))clusters.set(key,{p:new Flot,uv:new Flot,c:new Flot});
  let m=clusters.get(key),y=groundY(x,z),a=rnd()*pi,scale=.4+rnd()*.12;
  pole([x,y-.24,z],h*.6,.12+h*.019,'#584a37');
  let rgb=new T.Color(pick([0xf6f3cb,0xcddeae,0xbaceaf,0xfff1b9,0xdfe8d0])).toArray();
