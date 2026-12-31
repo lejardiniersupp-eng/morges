@@ -48,12 +48,14 @@
 !/checks/play.py
 !/checks/station.py
 !/checks/crowd.py
+!/checks/walk.py
 !/checks/arcade.py
 !/checks/trottoirs.py
 !/checks/verges.py
 !/checks/features.py
 !/checks/sortie.py
 !/checks/enligne.py
+!/checks/telephone.py
 /tools/*
 !/tools/sector.js
 !/tools/personnages.mjs

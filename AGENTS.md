@@ -21,6 +21,7 @@ Jeu 3D de la ville de Morges, dans le navigateur (Three.js 0.160). Objectif : qu
 - Rien d'inventé : une cote, une couleur ou un commerce a une source, notée en commentaire. Ce qui est estimé est dit estimé.
 - Aucune image copiée d'un site, aucun logo, aucune personne ou plaque identifiable. Les noms de commerces en lettres simples.
 - Pas de mur invisible : une collision correspond à un volume que l'on voit.
+- Mémoire : passe par `buffer()` et `displayBlock()` (`src/architecture.js`), qui compactent et vident les listes. `LEGER` est vrai sur téléphone, `testAPI.memoire()` donne le poids par famille.
 - Fluidité : fusionne les géométries, réutilise les matières, pas de nouvelle texture lourde ni de lumière supplémentaire.
 - Une seule chose par proposition ; ne reformate pas les fichiers existants.
 - N'ajoute aucune dépendance, aucun appel réseau, aucun traceur.
@@ -33,6 +34,7 @@ python -X utf8 checks/play.py
 python -X utf8 checks/station.py
 node --test serveur/test/serveur.test.mjs     # si serveur/ ou src/enligne* a changé
 python -X utf8 checks/enligne.py              # même cas
+python -X utf8 checks/telephone.py            # écran tactile, si src/tactile.js ou l’interface a changé
 ```
 
 Python : `pip install playwright` puis `playwright install chromium`. Une capture d'un endroit : `python checks/view.py gare` écrit `checks/gare.png` ; les vues sont listées en tête du fichier.
