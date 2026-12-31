@@ -45,6 +45,16 @@ Le [tableau de suivi](../../Grand-Rue.csv) sépare 94 entrées du RegBL et une a
 
 Les relevés se trouvent dans `data/observations.json`, `data/activites.json` et `data/centre.json`. Pour mettre à jour le tableau et les corrections du rendu, exécuter `python -X utf8 tools/street.py` avant de compiler. Les références restent hors du rendu, seules les activités génériques apparaissent dans les rues. Ne pas intégrer de captures panoramiques aux textures.
 
+## Îlot Sud et quartier des Halles
+
+Les deux ensembles en face de la gare suivent les plans des architectes publiés sur [swiss-arc.ch](https://www.swiss-arc.ch) : l’Îlot Sud (Pool Fehlmann et Magizan) pour le plan, les coupes et la trame des façades ; le quartier des Halles (Aeby Perneger & Associés) pour les étages courants. Les contours sont calés sur les bâtiments officiels, les hauteurs, les retraits et les niveaux du sol sur swissSURFACE3D, les revêtements sur SWISSIMAGE. Des photos publiées par les architectes et les entreprises ont été regardées pour les travées, les matières et les teintes ; aucune n’est reprise.
+
+- `src/ilotSud.js` et `src/quartierHalles.js` : plans, niveaux, marches, passages couverts, collisions et anciens volumes retirés.
+- `src/ilotSudDessin.js` et `src/quartierHallesDessin.js` : façades travée par travée.
+- `python -X utf8 checks/ilot.py` : marches, portique, passages, cour et façades parcourus à pied, et façade détaillée de chaque commerce à sa place.
+
+Estimé : position des stores et des rideaux, garde-corps de la trémie dans le passage des Halles, plantation de la cour. Un module qui retire des commerces passe par `garderCommerces()` (`src/gare.js`) : les façades détaillées sont rangées par numéro et doivent suivre leur commerce.
+
 ## Déplacements et espaces extérieurs
 
 Les données © [OpenStreetMap et ses contributeurs](https://www.openstreetmap.org/copyright), sous ODbL, combinent le fond généralisé et des relevés complémentaires. Les 16 rectangles de l’API Map figurent dans `data/gardens-osm.json`. Les coordonnées couvrent aussi des secteurs hors jeu. Les jeux de données publiés ne recensent pas toutes les propriétés.

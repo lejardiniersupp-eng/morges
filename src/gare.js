@@ -152,12 +152,17 @@ for(let x=-264;x<-130;x+=2)for(let z=-582;z<-448;z+=2){
  for(const [t,d,h] of [[15,33.2,3.4],[21.3,34.4,3.2],[29.2,34.6,3.3],[42.4,31.2,3.8]]){const [x,,z]=stationPoint(t,d,0);city.trees.push([x,z,h])}
  const C=mesures.commerces;
  if(C){
-  C.d=C.d.filter(q=>!dedans(q[0],q[1]));
+  garderCommerces(q=>!dedans(q[0],q[1]));
   C.carte=C.carte.filter(q=>!dedans(q[0],q[1]));
   for(const [t,d,nom,g] of [[4,1,"McDonald's",'r'],[31.5,1,'SUPÉRETTE','c'],[45.4,-4.4,'Brezelkönig','r'],[50.5,-2.5,'k kiosk','c'],[61,-2,'Crocoss Café','r'],[12.4,1.6,'BANCOMATS','s'],[44.2,-13.4,'AUTOMATE À BOISSONS','s'],[45.8,-13.2,'PHOTOMATON','s'],[74,-1.4,'TOILETTES','s']]){
    const [x,,z]=stationPoint(t,d,0);C.carte.push([x,z,nom,g,'Place de la Gare 2'])
   }
  }
+}
+// Retire des commerces de la liste. Les façades détaillées (v) et les salles (s) sont rangées par numéro : elles suivent leur commerce.
+function garderCommerces(garde){
+ const C=mesures.commerces,gardes=[];C.d=C.d.filter((q,i)=>garde(q)&&gardes.push(i));
+ for(const k of ['v','s'])if(C[k]){const a=C[k],n={};gardes.forEach((i,j)=>{if(a[i])n[j]=a[i]});C[k]=n}
 }
 // Marquages et revêtements du parvis, relevés sur l'orthophoto.
 function stationPaving(c,x,z,w,h){

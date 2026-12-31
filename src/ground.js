@@ -257,7 +257,7 @@ function level(x,z,near=groundY(x,z)){
  if((x>368&&x<375&&z> -738&&z< -730)||(x> -212&&x< -170&&z> -440&&z< -400)||(x> -1260&&x< -1240&&z>425&&z<449)){
   let up=traverseesY(x,z);if(up!==null)return up
  }
- let sy=stationLevel(x,z,near);if(sy!==null)return sy;
+ let sy=stationLevel(x,z,near)??ilotLevel(x,z);if(sy!==null)return sy;
  let y=groundY(x,z);
  for(let d of decks){
   if(abs(x-d.x)>d.len+35||abs(z-d.z)>d.len+35)continue;
@@ -285,7 +285,7 @@ function level(x,z,near=groundY(x,z)){
  return walking!==null&&abs(walking-y)<.28?walking:y
 }
 function roofAbove(x,z,y){
- {const h=stationRoof(x,z,y);if(h)return h}
+ {const h=stationRoof(x,z,y)||ilotRoof(x,z,y)||hallesRoof(x,z,y);if(h)return h}
  if(snackZone(x,z)&&snackInside(x,z))return 8.39;
  let top=arcadeRoofAbove(x,z);
  if(x< -1215&&x> -1256&&z>460&&z<483)top=min(top,molliauRoof(x,z,y));
@@ -436,7 +436,7 @@ function ground(x,z,w,h,d,overview=false){
   gc.setTransform(1,0,0,1,0,0);gc.globalCompositeOperation='destination-in';gc.drawImage(roadMask,0,0);
   c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='multiply';c.globalAlpha=.19;c.drawImage(grainLayer,0,0);c.restore()
  }
- if(detail&&!overview)stationPaving(c,x,z,w,h); // marques du parvis par-dessus les chemins
+ if(detail&&!overview){hallesPaving(c,x,z,w,h);ilotPaving(c,x,z,w,h);stationPaving(c,x,z,w,h)} // marques du parvis par-dessus les chemins
  if(!overview){peindreMarques(c,x,z,w,h);streetMarkings(c,x,z,w,h,detail);marquesRives(c,x,z,w,h)}
  for(let [bh,p] of city.houses.filter(local)){
   c.fillStyle=overview?'#575652':'#26242849';c.beginPath();trace(c,p);c.fill();

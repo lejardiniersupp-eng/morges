@@ -92,7 +92,7 @@ function meadowOnRoad(x,z){
  return false
 }
 function meadowAt(x,z){
- return !solDur(x,z)&&walkSurface(x,z)===null&&meadowInGrid(meadowGreenGrid,meadowCell,x,z)&&
+ return !solDur(x,z)&&!ilotDur(x,z)&&!hallesDur(x,z)&&walkSurface(x,z)===null&&meadowInGrid(meadowGreenGrid,meadowCell,x,z)&&
   !meadowInGrid(meadowBlockGrid,meadowCell,x,z)&&
   !meadowInGrid(meadowHouseGrid,meadowCell,x,z)&&!meadowOnRoad(x,z)
 }

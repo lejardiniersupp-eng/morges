@@ -46,6 +46,7 @@
 !/checks/launch.py
 !/checks/view.py
 !/checks/play.py
+!/checks/ilot.py
 !/checks/station.py
 !/checks/crowd.py
 !/checks/walk.py

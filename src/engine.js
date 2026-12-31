@@ -30,6 +30,7 @@ function obstacle(x,z,r,y=0,base=playerLevel){
   if(molliauHit(x,z,r,base,y))return true;
   if(molliauLevel(x,z,base)!==null&&molliauDeck(molliauLocal(x,z)[0])-groundY(x,z)>1.25)return r>.7
  }
+ if(ilotObstacle(x,z,r,y,base)||hallesObstacle(x,z,r,y,base))return true;
  let stationHit=stationObstacle(x,z,r,y,base);
  if(stationHit!==null)return stationHit;
  if(vergeBlocked(x,z,r,base,y))return true;

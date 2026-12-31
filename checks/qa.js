@@ -1,4 +1,5 @@
 window.testAPI={
+ facadesCommerces:()=>mesures.commerces.d.map((q,n)=>[q[4],q[5],mesures.commerces.v?.[n]?.p.length||0]),
  // Mémoire prise par la ville : géométries et textures, en Mo, par famille.
  memoire:()=>{
   const G=new Set(),X=new Map(),fam={},vois=(o,k)=>{for(const a of [...Object.values(o.attributes),o.index])if(a){const t=a.isInterleavedBufferAttribute?a.data.array:a.array;if(!t||G.has(t.buffer))continue;G.add(t.buffer);fam[k]=(fam[k]||0)+t.byteLength/1e6}};
